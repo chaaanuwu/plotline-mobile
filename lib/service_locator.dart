@@ -17,6 +17,7 @@ import 'package:plotline_mobile/features/history/presentation/cubit/history_cubi
 import 'package:plotline_mobile/features/movie_catalog/data/repository/movie_catalog_repository_impl.dart';
 import 'package:plotline_mobile/features/movie_catalog/data/sources/movie_catalog_remote_data_source.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/repository/movie_catalog_repository.dart';
+import 'package:plotline_mobile/features/movie_catalog/domain/usecase/add_watched_movie_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_movie_by_id_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_search_movie_results_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_top_rated_movies_usecase.dart';
@@ -295,6 +296,10 @@ Future<void> initializeDependencies() async {
   sl.registerLazySingleton<GetIsWatchedUsecase>(
     () => GetIsWatchedUsecase(repository: sl<HistoryRepository>()),
   ); // IS IN HISTORY
+
+  sl.registerSingleton<AddWatchedMovieUsecase>(
+    AddWatchedMovieUsecase(repository: sl<MovieCatalogRepository>()),
+  ); // ADD MOVIE TO HISTORY
 
   // HISTORY - PRESENTATION
   sl.registerFactory<HistoryCubit>(
