@@ -10,6 +10,8 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_metadata_row.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_overview_section.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_release_status.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
 import 'package:plotline_mobile/service_locator.dart';
 
 class MovieDetailsPage extends StatelessWidget {
@@ -46,9 +48,7 @@ class MovieDetailsPage extends StatelessWidget {
             return _buildError(context, state.message);
           }
 
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const Scaffold(body: Center(child: MovieDetailsSkeleton()));
         },
       ),
     );
@@ -151,7 +151,27 @@ class MovieDetailsPage extends StatelessWidget {
                         isInWatchlist: state.isWatchlisted,
                         isWatchlistLoading: state.isWatchlistLoading,
 
-                        onMarkWatched: null,
+                        onMarkWatched: () {
+                          final cubit = context.read<MovieDetailsCubit>();
+
+                          if (state.isInHistory) {
+                            showModalBottomSheet<void>(
+                              context: context,
+                              backgroundColor: Colors.transparent,
+                              isScrollControlled: true,
+                              builder: (sheetContext) {
+                                return RemoveWatchedBottomSheet(
+                                  onRemove: () {
+                                    Navigator.pop(sheetContext);
+                                    cubit.removeMovieFromHistory(movie.movieId);
+                                  },
+                                );
+                              },
+                            );
+                          } else {
+                            cubit.addMovieToHistory(movie.title);
+                          }
+                        },
 
                         // Existing watchlist callback
                         onToggleWatchlist: null,
