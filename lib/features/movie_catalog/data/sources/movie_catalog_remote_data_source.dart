@@ -138,10 +138,11 @@ class MovieCatalogRemoteDataSourceImpl implements MovieCatalogRemoteDataSource {
   Future<Either<String, Unit>> addWatchedMovie(String title) async {
     try {
       final response = await apiClient.dio.post(
-        ApiEndpoints.addWatchedMovie(title),
+        ApiEndpoints.addWatchedMovie(),
+        data: {'title': title},
       );
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 201) {
         return Right(unit);
       }
 

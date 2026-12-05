@@ -47,9 +47,7 @@ class MovieDetailsPage extends StatelessWidget {
             return _buildError(context, state.message);
           }
 
-          return const Scaffold(
-            body: Center(child: MovieDetailsSkeleton()),
-          );
+          return const Scaffold(body: Center(child: MovieDetailsSkeleton()));
         },
       ),
     );
@@ -152,7 +150,11 @@ class MovieDetailsPage extends StatelessWidget {
                         isInWatchlist: state.isWatchlisted,
                         isWatchlistLoading: state.isWatchlistLoading,
 
-                        onMarkWatched: null,
+                        onMarkWatched: () {
+                          context.read<MovieDetailsCubit>().addMovieToHistory(
+                            movie.title,
+                          );
+                        },
 
                         // Existing watchlist callback
                         onToggleWatchlist: null,

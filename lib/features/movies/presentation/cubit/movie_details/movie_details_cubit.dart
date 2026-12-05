@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/features/history/domain/usecases/get_is_watched_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
+import 'package:plotline_mobile/features/movie_catalog/domain/usecase/add_watched_movie_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_movie_by_id_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/update_profile_cover_usecase.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_state.dart';
@@ -11,12 +12,14 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   final UpdateProfileCoverUsecase updateProfileCoverUsecase;
   final GetIsInWatchlistUsecase isMovieWatchlistedUsecase;
   final GetIsWatchedUsecase isMovieInHistoryUsecase;
+  final AddWatchedMovieUsecase addWatchedMovieUsecase;
 
   MovieDetailsCubit({
     required this.getMovieByIdUsecase,
     required this.updateProfileCoverUsecase,
     required this.isMovieWatchlistedUsecase,
     required this.isMovieInHistoryUsecase,
+    required this.addWatchedMovieUsecase,
   }) : super(MovieDetailsInitial());
 
   // Load movie details using movie ID
@@ -138,6 +141,45 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
             clearWatchlistError: true,
           ),
         );
+      },
+    );
+  }
+
+  // Add movie to history
+  Future<void> addMovieToHistory(String title) async {
+    final currentState = state;
+
+    if (currentState is! MovieDetailsLoaded) return;
+
+    if (currentState.movie.title != title) return;
+
+    emit(
+      currentState.copyWith(isHistoryLoading: true, clearHistoryError: true),
+    );
+
+    final result = await addWatchedMovieUsecase(title);
+
+    if (isClosed) return;
+
+    final latestState = state;
+
+    if (latestState is! MovieDetailsLoaded) return;
+
+    if (latestState.movie.title != title) return;
+
+    result.fold(
+      (error) {
+        emit(
+          latestState.copyWith(isHistoryLoading: false, historyError: error),
+        );
+      },
+      (_) {
+        final updatedState = latestState.copyWith(
+          isInHistory: true,
+          isHistoryLoading: false,
+          clearHistoryError: true,
+        );
+        emit(updatedState);
       },
     );
   }

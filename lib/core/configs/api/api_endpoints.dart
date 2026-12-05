@@ -39,7 +39,7 @@ class ApiEndpoints {
   static String isWatched(String movieId) =>
       "$baseUrl/history/movie/$movieId"; // Check if movie is in history
 
-  static String addWatchedMovie(String title) => "$baseUrl/history/"; // Add movie to history
+  static String addWatchedMovie() => "$baseUrl/history/"; // Add movie to history
 
   // EDIT - PROFILE
   static final String editProfile = "$baseUrl/user/me/edit";

@@ -48,9 +48,12 @@ class MovieDetailsActions extends StatelessWidget {
                     ? 'Already Watched'
                     : 'Mark as Watched',
                 child: BasicAppButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    if (isInHistory || isHistoryLoading) return;
+                    onMarkWatched?.call();
+                  },
                   height: 52,
-                  backgroundColor: primaryColor,
+                  backgroundColor: isInHistory ? secondaryColor : primaryColor,
                   textColor: Colors.white,
                   title: isHistoryLoading
                       ? SizedBox(
