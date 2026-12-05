@@ -10,6 +10,7 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_metadata_row.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_overview_section.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_release_status.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
 import 'package:plotline_mobile/service_locator.dart';
 
@@ -153,9 +154,23 @@ class MovieDetailsPage extends StatelessWidget {
                         onMarkWatched: () {
                           final cubit = context.read<MovieDetailsCubit>();
 
-                          state.isInHistory
-                              ? cubit.removeMovieFromHistory(movie.movieId)
-                              : cubit.addMovieToHistory(movie.title);
+                          if (state.isInHistory) {
+                            showModalBottomSheet<void>(
+                              context: context,
+                              backgroundColor: Colors.transparent,
+                              isScrollControlled: true,
+                              builder: (sheetContext) {
+                                return RemoveWatchedBottomSheet(
+                                  onRemove: () {
+                                    Navigator.pop(sheetContext);
+                                    cubit.removeMovieFromHistory(movie.movieId);
+                                  },
+                                );
+                              },
+                            );
+                          } else {
+                            cubit.addMovieToHistory(movie.title);
+                          }
                         },
 
                         // Existing watchlist callback
