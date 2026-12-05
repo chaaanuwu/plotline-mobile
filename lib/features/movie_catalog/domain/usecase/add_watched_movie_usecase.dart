@@ -9,6 +9,6 @@ class AddWatchedMovieUsecase implements UseCase<Either<String, Unit>, String> {
 
   @override
   Future<Either<String, Unit>> call(String params) {
-    return repository.toggleWatchedStatus(params);
+    return repository.addMovieToHistory(params);
   }
 }

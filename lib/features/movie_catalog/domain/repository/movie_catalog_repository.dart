@@ -10,7 +10,7 @@ abstract class MovieCatalogRepository {
 
   Future<Either<String, MovieEntity>> getMovieById(String id);
 
-  Future<Either<String, Unit>> toggleWatchedStatus(String title);
+  Future<Either<String, Unit>> addMovieToHistory(String title);
 
   Future<Either<String, Unit>> updateProfileCover(String backdropPath);
 }

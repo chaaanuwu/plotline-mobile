@@ -59,7 +59,7 @@ class MovieCatalogRepositoryImpl implements MovieCatalogRepository {
   }
 
   @override
-  Future<Either<String, Unit>> toggleWatchedStatus(String title) async {
+  Future<Either<String, Unit>> addMovieToHistory(String title) async {
     final result = await remoteDataSource.addWatchedMovie(title);
 
     return result.fold(
