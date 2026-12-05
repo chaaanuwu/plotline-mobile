@@ -49,7 +49,7 @@ class MovieDetailsActions extends StatelessWidget {
                     : 'Mark as Watched',
                 child: BasicAppButton(
                   onPressed: () {
-                    if (isInHistory || isHistoryLoading) return;
+                    if (isHistoryLoading) return;
                     onMarkWatched?.call();
                   },
                   height: 52,

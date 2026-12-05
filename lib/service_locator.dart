@@ -22,6 +22,7 @@ import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_movie_
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_search_movie_results_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_top_rated_movies_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_trending_movies_usecase.dart';
+import 'package:plotline_mobile/features/movie_catalog/domain/usecase/remove_movie_from_history_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/update_profile_cover_usecase.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_cubit.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movies/movies_cubit.dart';
@@ -232,6 +233,7 @@ Future<void> initializeDependencies() async {
       isMovieInHistoryUsecase: sl<GetIsWatchedUsecase>(),
       isMovieWatchlistedUsecase: sl<GetIsInWatchlistUsecase>(),
       addWatchedMovieUsecase: sl<AddWatchedMovieUsecase>(),
+      removeMovieFromHistoryUsecase: sl<RemoveMovieFromHistoryUsecase>(),
     ),
   );
 
@@ -301,6 +303,10 @@ Future<void> initializeDependencies() async {
   sl.registerSingleton<AddWatchedMovieUsecase>(
     AddWatchedMovieUsecase(repository: sl<MovieCatalogRepository>()),
   ); // ADD MOVIE TO HISTORY
+
+  sl.registerSingleton<RemoveMovieFromHistoryUsecase>(
+    RemoveMovieFromHistoryUsecase(repository: sl<MovieCatalogRepository>()),
+  ); // REMOVE MOVIE FROM HISTORY
 
   // HISTORY - PRESENTATION
   sl.registerFactory<HistoryCubit>(

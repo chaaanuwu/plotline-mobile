@@ -12,5 +12,7 @@ abstract class MovieCatalogRepository {
 
   Future<Either<String, Unit>> addMovieToHistory(String title);
 
+  Future<Either<String, Unit>> removeMovieFromHistory(String movieId);
+
   Future<Either<String, Unit>> updateProfileCover(String backdropPath);
 }

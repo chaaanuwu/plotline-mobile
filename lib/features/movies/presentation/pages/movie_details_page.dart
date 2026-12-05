@@ -151,9 +151,11 @@ class MovieDetailsPage extends StatelessWidget {
                         isWatchlistLoading: state.isWatchlistLoading,
 
                         onMarkWatched: () {
-                          context.read<MovieDetailsCubit>().addMovieToHistory(
-                            movie.title,
-                          );
+                          final cubit = context.read<MovieDetailsCubit>();
+
+                          state.isInHistory
+                              ? cubit.removeMovieFromHistory(movie.movieId)
+                              : cubit.addMovieToHistory(movie.title);
                         },
 
                         // Existing watchlist callback
