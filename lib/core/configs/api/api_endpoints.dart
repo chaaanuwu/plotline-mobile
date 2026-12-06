@@ -31,6 +31,9 @@ class ApiEndpoints {
   static String isWatchlisted(String movieId) =>
       "$baseUrl/watchlist/movie/$movieId"; // Check if movie is watchlisted
 
+  static String addMovieToWatchlist() =>
+      "$baseUrl/watchlist/"; // Add movie to watchlist
+
   // HISTORY
   static String history([String? userId]) {
     return userId == null ? "$baseUrl/history" : "$baseUrl/history/$userId";

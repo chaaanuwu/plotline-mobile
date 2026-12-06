@@ -30,4 +30,14 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
       (isInWatchlist) => Right<String, bool>(isInWatchlist),
     );
   }
+
+  @override
+  Future<Either<String, Unit>> addToWatchlist(String title) async {
+    final result = await remoteDataSource.addMovieToWatchlist(title);
+
+    return result.fold(
+      (error) async => Left<String, Unit>(error),
+      (unit) => Right<String, Unit>(unit),
+    );
+  }
 }

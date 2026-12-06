@@ -8,4 +8,6 @@ abstract class WatchlistRepository {
   );
 
   Future<Either<String, bool>> isInWatchlist(String movieId);
+
+  Future<Either<String, Unit>> addToWatchlist(String title);
 }

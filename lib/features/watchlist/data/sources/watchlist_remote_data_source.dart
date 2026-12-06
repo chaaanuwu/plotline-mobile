@@ -11,6 +11,8 @@ abstract class WatchlistRemoteDataSource {
   );
 
   Future<Either<String, bool>> isInWatchlist(String movieId);
+
+  Future<Either<String, Unit>> addMovieToWatchlist(String title);
 }
 
 class WatchlistRemoteDataSourceImpl implements WatchlistRemoteDataSource {
@@ -59,6 +61,24 @@ class WatchlistRemoteDataSourceImpl implements WatchlistRemoteDataSource {
       }
 
       return Left('Failed to fetch watchlist');
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> addMovieToWatchlist(String title) async {
+    try {
+      final response = await apiClient.dio.post(
+        ApiEndpoints.addMovieToWatchlist(),
+        data: {'title': title},
+      );
+
+      if (response.statusCode == 201) {
+        return Right(unit);
+      }
+
+      return Left('Failed to add movie to watchlist');
     } catch (e) {
       return Left(e.toString());
     }
