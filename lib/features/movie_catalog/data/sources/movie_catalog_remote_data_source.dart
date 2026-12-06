@@ -10,10 +10,6 @@ abstract class MovieCatalogRemoteDataSource {
 
   Future<Either<String, Unit>> updateProfileCover(String backdropPath);
 
-  Future<Either<String, Unit>> addWatchedMovie(String title);
-
-  Future<Either<String, Unit>> removeMovieFromHistory(String movieId);
-
   Future<Either<String, List<MovieModel>>> searchMovies(String title);
 
   Future<Either<String, MovieModel>> getMovieById(String id);
@@ -131,41 +127,6 @@ class MovieCatalogRemoteDataSourceImpl implements MovieCatalogRemoteDataSource {
       }
 
       return Left('Failed to fetch movie details.');
-    } catch (e) {
-      return Left(e.toString());
-    }
-  }
-
-  @override
-  Future<Either<String, Unit>> addWatchedMovie(String title) async {
-    try {
-      final response = await apiClient.dio.post(
-        ApiEndpoints.addWatchedMovie(),
-        data: {'title': title},
-      );
-
-      if (response.statusCode == 201) {
-        return Right(unit);
-      }
-
-      return Left('Failed to add movie to watched list.');
-    } catch (e) {
-      return Left(e.toString());
-    }
-  }
-
-  @override
-  Future<Either<String, Unit>> removeMovieFromHistory(String movieId) async {
-    try {
-      final response = await apiClient.dio.delete(
-        ApiEndpoints.removeWatchedMovie(movieId),
-      );
-
-      if (response.statusCode == 200) {
-        return Right(unit);
-      }
-
-      return Left('Failed to remove movie from history.');
     } catch (e) {
       return Left(e.toString());
     }

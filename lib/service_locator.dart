@@ -17,12 +17,12 @@ import 'package:plotline_mobile/features/history/presentation/cubit/history_cubi
 import 'package:plotline_mobile/features/movie_catalog/data/repository/movie_catalog_repository_impl.dart';
 import 'package:plotline_mobile/features/movie_catalog/data/sources/movie_catalog_remote_data_source.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/repository/movie_catalog_repository.dart';
-import 'package:plotline_mobile/features/movie_catalog/domain/usecase/add_watched_movie_usecase.dart';
+import 'package:plotline_mobile/features/history/domain/usecases/add_watched_movie_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_movie_by_id_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_search_movie_results_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_top_rated_movies_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_trending_movies_usecase.dart';
-import 'package:plotline_mobile/features/movie_catalog/domain/usecase/remove_movie_from_history_usecase.dart';
+import 'package:plotline_mobile/features/history/domain/usecases/remove_movie_from_history_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/update_profile_cover_usecase.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_cubit.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movies/movies_cubit.dart';
@@ -301,11 +301,11 @@ Future<void> initializeDependencies() async {
   ); // IS IN HISTORY
 
   sl.registerSingleton<AddWatchedMovieUsecase>(
-    AddWatchedMovieUsecase(repository: sl<MovieCatalogRepository>()),
+    AddWatchedMovieUsecase(repository: sl<HistoryRepository>()),
   ); // ADD MOVIE TO HISTORY
 
   sl.registerSingleton<RemoveMovieFromHistoryUsecase>(
-    RemoveMovieFromHistoryUsecase(repository: sl<MovieCatalogRepository>()),
+    RemoveMovieFromHistoryUsecase(repository: sl<HistoryRepository>()),
   ); // REMOVE MOVIE FROM HISTORY
 
   // HISTORY - PRESENTATION

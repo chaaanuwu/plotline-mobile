@@ -11,6 +11,10 @@ abstract class HistoryRemoteDataSource {
   );
 
   Future<Either<String, bool>> isInHistory(String movieId);
+
+  Future<Either<String, Unit>> addWatchedMovie(String title);
+
+  Future<Either<String, Unit>> removeMovieFromHistory(String movieId);
 }
 
 class HistoryRemoteDataSourceImpl implements HistoryRemoteDataSource {
@@ -50,15 +54,48 @@ class HistoryRemoteDataSourceImpl implements HistoryRemoteDataSource {
   @override
   Future<Either<String, bool>> isInHistory(String movieId) async {
     try {
-      final response = await apiClient.dio.get(
-        ApiEndpoints.isWatched(movieId),
-      );
+      final response = await apiClient.dio.get(ApiEndpoints.isWatched(movieId));
 
       if (response.statusCode == 200) {
         return Right(response.data['data'] != null ? true : false);
       }
 
       return Left('Failed to fetch history');
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> addWatchedMovie(String title) async {
+    try {
+      final response = await apiClient.dio.post(
+        ApiEndpoints.addWatchedMovie(),
+        data: {'title': title},
+      );
+
+      if (response.statusCode == 201) {
+        return Right(unit);
+      }
+
+      return Left('Failed to add movie to watched list.');
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> removeMovieFromHistory(String movieId) async {
+    try {
+      final response = await apiClient.dio.delete(
+        ApiEndpoints.removeWatchedMovie(movieId),
+      );
+
+      if (response.statusCode == 200) {
+        return Right(unit);
+      }
+
+      return Left('Failed to remove movie from history.');
     } catch (e) {
       return Left(e.toString());
     }

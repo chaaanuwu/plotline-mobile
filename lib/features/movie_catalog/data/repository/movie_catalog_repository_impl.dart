@@ -57,24 +57,4 @@ class MovieCatalogRepositoryImpl implements MovieCatalogRepository {
       (movie) async => Right<String, MovieEntity>(movie),
     );
   }
-
-  @override
-  Future<Either<String, Unit>> addMovieToHistory(String title) async {
-    final result = await remoteDataSource.addWatchedMovie(title);
-
-    return result.fold(
-      (error) async => Left<String, Unit>(error),
-      (unit) async => Right<String, Unit>(unit),
-    );
-  }
-
-  @override
-  Future<Either<String, Unit>> removeMovieFromHistory(String movieId) async {
-    final result = await remoteDataSource.removeMovieFromHistory(movieId);
-
-    return result.fold(
-      (error) async => Left<String, Unit>(error),
-      (unit) async => Right<String, Unit>(unit),
-    );
-  }
 }
