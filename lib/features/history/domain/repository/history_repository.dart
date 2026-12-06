@@ -8,4 +8,8 @@ abstract class HistoryRepository {
   );
 
   Future<Either<String, bool>> isInHistory(String movieId);
+
+  Future<Either<String, Unit>> addMovieToHistory(String title);
+
+  Future<Either<String, Unit>> removeMovieFromHistory(String movieId);
 }

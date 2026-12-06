@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/features/history/domain/usecases/get_is_watched_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
-import 'package:plotline_mobile/features/movie_catalog/domain/usecase/add_watched_movie_usecase.dart';
+import 'package:plotline_mobile/features/history/domain/usecases/add_watched_movie_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_movie_by_id_usecase.dart';
-import 'package:plotline_mobile/features/movie_catalog/domain/usecase/remove_movie_from_history_usecase.dart';
+import 'package:plotline_mobile/features/history/domain/usecases/remove_movie_from_history_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/update_profile_cover_usecase.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_state.dart';
 import 'package:plotline_mobile/features/watchlist/domain/usecase/get_is_in_watchlist_usecase.dart';

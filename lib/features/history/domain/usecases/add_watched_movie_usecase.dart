@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:plotline_mobile/core/usecase/usecase.dart';
-import 'package:plotline_mobile/features/movie_catalog/domain/repository/movie_catalog_repository.dart';
+import 'package:plotline_mobile/features/history/domain/repository/history_repository.dart';
 
 class AddWatchedMovieUsecase implements UseCase<Either<String, Unit>, String> {
-  final MovieCatalogRepository repository;
+  final HistoryRepository repository;
 
   AddWatchedMovieUsecase({required this.repository});
 
