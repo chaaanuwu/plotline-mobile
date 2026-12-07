@@ -40,4 +40,14 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
       (unit) => Right<String, Unit>(unit),
     );
   }
+
+  @override
+  Future<Either<String, Unit>> removeFromWatchlist(String movieId) async {
+    final result = await remoteDataSource.removeMovieFromWatchlist(movieId);
+
+    return result.fold(
+      (error) async => Left<String, Unit>(error),
+      (unit) => Right<String, Unit>(unit),
+    );
+  }
 }

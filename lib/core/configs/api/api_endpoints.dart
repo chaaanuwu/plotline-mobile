@@ -34,6 +34,9 @@ class ApiEndpoints {
   static String addMovieToWatchlist() =>
       "$baseUrl/watchlist/"; // Add movie to watchlist
 
+  static String removeMovieFromWatchlist(String movieId) =>
+      "$baseUrl/watchlist/movie/$movieId"; // Remove movie from watchlist
+
   // HISTORY
   static String history([String? userId]) {
     return userId == null ? "$baseUrl/history" : "$baseUrl/history/$userId";

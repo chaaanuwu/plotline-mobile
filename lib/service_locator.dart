@@ -47,6 +47,7 @@ import 'package:plotline_mobile/features/watchlist/domain/repository/watchlist_r
 import 'package:plotline_mobile/features/watchlist/domain/usecase/add_movie_to_watchlist_usecase.dart';
 import 'package:plotline_mobile/features/watchlist/domain/usecase/get_is_in_watchlist_usecase.dart';
 import 'package:plotline_mobile/features/watchlist/domain/usecase/get_watchlist_usecase.dart';
+import 'package:plotline_mobile/features/watchlist/domain/usecase/remove_movie_from_watchlist_usecase.dart';
 import 'package:plotline_mobile/features/watchlist/presentation/cubit/watchlist_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -278,6 +279,10 @@ Future<void> initializeDependencies() async {
   sl.registerSingleton<AddMovieToWatchlistUsecase>(
     AddMovieToWatchlistUsecase(repository: sl<WatchlistRepository>()),
   ); // ADD MOVIE TO WATCHLIST
+
+  sl.registerSingleton<RemoveMovieFromWatchlistUsecase>(
+    RemoveMovieFromWatchlistUsecase(repository: sl<WatchlistRepository>()),
+  ); // REMOVE MOVIE FROM WATCHLIST
 
   // WATCHLIST - PRESENTATION
   sl.registerFactory<WatchlistCubit>(
