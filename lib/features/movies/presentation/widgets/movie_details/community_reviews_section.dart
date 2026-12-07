@@ -101,19 +101,22 @@ class CommunityReviewsSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'See Community Reviews',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                    child: GestureDetector(
+                      onTap: onSeeReviewsTap,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'See Community Reviews',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(LucideIcons.arrowRight, size: 16),
-                      ],
+                          SizedBox(width: 8),
+                          Icon(LucideIcons.arrowRight, size: 16),
+                        ],
+                      ),
                     ),
                   ),
                 ),
