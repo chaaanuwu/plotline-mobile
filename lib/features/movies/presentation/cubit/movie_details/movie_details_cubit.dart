@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/features/history/domain/usecases/get_is_watched_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
@@ -8,6 +9,7 @@ import 'package:plotline_mobile/features/movie_catalog/domain/usecase/update_pro
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_state.dart';
 import 'package:plotline_mobile/features/watchlist/domain/usecase/add_movie_to_watchlist_usecase.dart';
 import 'package:plotline_mobile/features/watchlist/domain/usecase/get_is_in_watchlist_usecase.dart';
+import 'package:plotline_mobile/features/watchlist/domain/usecase/remove_movie_from_watchlist_usecase.dart';
 
 class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   final GetMovieByIdUsecase getMovieByIdUsecase;
@@ -17,6 +19,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   final AddWatchedMovieUsecase addWatchedMovieUsecase;
   final RemoveMovieFromHistoryUsecase removeMovieFromHistoryUsecase;
   final AddMovieToWatchlistUsecase addMovieToWatchlistUsecase;
+  final RemoveMovieFromWatchlistUsecase removeMovieFromWatchlistUsecase;
 
   MovieDetailsCubit({
     required this.getMovieByIdUsecase,
@@ -26,6 +29,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
     required this.addWatchedMovieUsecase,
     required this.removeMovieFromHistoryUsecase,
     required this.addMovieToWatchlistUsecase,
+    required this.removeMovieFromWatchlistUsecase,
   }) : super(MovieDetailsInitial());
 
   // Load movie details using movie ID
@@ -266,6 +270,51 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
       (_) {
         final updatedState = latestState.copyWith(
           isWatchlisted: true,
+          isWatchlistLoading: false,
+          clearWatchlistError: true,
+        );
+        emit(updatedState);
+      },
+    );
+  }
+
+  // Remove movie from watchlist
+  Future<void> removeMovieFromWatchlist(String movieId) async {
+    final currentState = state;
+
+    if (currentState is! MovieDetailsLoaded) return;
+
+    if (currentState.movie.movieId != movieId) return;
+
+    emit(
+      currentState.copyWith(
+        isWatchlistLoading: true,
+        clearWatchlistError: true,
+      ),
+    );
+
+    final result = await removeMovieFromWatchlistUsecase(movieId);
+
+    if (isClosed) return;
+
+    final latestState = state;
+
+    if (latestState is! MovieDetailsLoaded) return;
+
+    if (latestState.movie.movieId != movieId) return;
+
+    result.fold(
+      (error) {
+        emit(
+          latestState.copyWith(
+            isWatchlistLoading: false,
+            watchlistError: error,
+          ),
+        );
+      },
+      (_) {
+        final updatedState = latestState.copyWith(
+          isWatchlisted: false,
           isWatchlistLoading: false,
           clearWatchlistError: true,
         );

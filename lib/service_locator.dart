@@ -237,6 +237,7 @@ Future<void> initializeDependencies() async {
       addWatchedMovieUsecase: sl<AddWatchedMovieUsecase>(),
       removeMovieFromHistoryUsecase: sl<RemoveMovieFromHistoryUsecase>(),
       addMovieToWatchlistUsecase: sl<AddMovieToWatchlistUsecase>(),
+      removeMovieFromWatchlistUsecase: sl<RemoveMovieFromWatchlistUsecase>(),
     ),
   );
 

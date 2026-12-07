@@ -176,7 +176,12 @@ class MovieDetailsPage extends StatelessWidget {
                         // Existing watchlist callback
                         onToggleWatchlist: () {
                           final cubit = context.read<MovieDetailsCubit>();
-                          cubit.addMovieToWatchlist(movie.title);
+                          
+                          if (state.isWatchlisted) {
+                            cubit.removeMovieFromWatchlist(movie.movieId);
+                          } else {
+                            cubit.addMovieToWatchlist(movie.title);
+                          }
                         },
                       ),
 
