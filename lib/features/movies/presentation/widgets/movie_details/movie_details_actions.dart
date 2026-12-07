@@ -97,7 +97,10 @@ class MovieDetailsActions extends StatelessWidget {
                     ? 'Remove from Watchlist'
                     : 'Add to Watchlist',
                 child: BasicAppButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    if (isWatchlistLoading) return;
+                    onToggleWatchlist?.call();
+                  },
                   height: 52,
                   backgroundColor: AppColors.accentColor.withValues(
                     alpha: 0.15,
