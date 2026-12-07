@@ -3,9 +3,11 @@ import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/common/widgets/button/basic_app_button.dart';
+import 'package:plotline_mobile/common/widgets/review_sheet/review_sheet.dart';
 import 'package:plotline_mobile/core/configs/theme/app_colors.dart';
 
 class MovieDetailsActions extends StatelessWidget {
+  final String movieTitle;
   final VoidCallback? onMarkWatched;
   final VoidCallback? onToggleWatchlist;
   final VoidCallback? onWriteReview;
@@ -27,6 +29,7 @@ class MovieDetailsActions extends StatelessWidget {
     this.isHistoryLoading = true,
     this.isInWatchlist = false,
     this.isWatchlistLoading = true,
+    required this.movieTitle,
   });
 
   @override
@@ -135,7 +138,19 @@ class MovieDetailsActions extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: BasicAppButton(
-            onPressed: () {},
+            onPressed: () {
+              ReviewSheet.show(
+                context: context,
+                movieTitle: movieTitle,
+                showRating: false,
+                onRatingChanged: (rating) {
+                  // Handle rating
+                },
+                onSubmit: (review) {
+                  // Handle review submission
+                },
+              );
+            },
             height: 52,
             backgroundColor: secondaryColor.withValues(alpha: 0.15),
             textColor: secondaryColor,

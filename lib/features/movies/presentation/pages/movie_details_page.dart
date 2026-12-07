@@ -145,6 +145,7 @@ class MovieDetailsPage extends StatelessWidget {
 
                       // Watched, watchlist, and review actions
                       MovieDetailsActions(
+                        movieTitle: movie.title,
                         isInHistory: state.isInHistory,
                         isHistoryLoading: state.isHistoryLoading,
 
