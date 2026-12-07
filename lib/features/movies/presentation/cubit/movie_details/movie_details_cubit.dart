@@ -6,6 +6,7 @@ import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_movie_
 import 'package:plotline_mobile/features/history/domain/usecases/remove_movie_from_history_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/update_profile_cover_usecase.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_state.dart';
+import 'package:plotline_mobile/features/watchlist/domain/usecase/add_movie_to_watchlist_usecase.dart';
 import 'package:plotline_mobile/features/watchlist/domain/usecase/get_is_in_watchlist_usecase.dart';
 
 class MovieDetailsCubit extends Cubit<MovieDetailsState> {
@@ -15,6 +16,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   final GetIsWatchedUsecase isMovieInHistoryUsecase;
   final AddWatchedMovieUsecase addWatchedMovieUsecase;
   final RemoveMovieFromHistoryUsecase removeMovieFromHistoryUsecase;
+  final AddMovieToWatchlistUsecase addMovieToWatchlistUsecase;
 
   MovieDetailsCubit({
     required this.getMovieByIdUsecase,
@@ -23,6 +25,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
     required this.isMovieInHistoryUsecase,
     required this.addWatchedMovieUsecase,
     required this.removeMovieFromHistoryUsecase,
+    required this.addMovieToWatchlistUsecase,
   }) : super(MovieDetailsInitial());
 
   // Load movie details using movie ID
@@ -220,6 +223,51 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
           isInHistory: false,
           isHistoryLoading: false,
           clearHistoryError: true,
+        );
+        emit(updatedState);
+      },
+    );
+  }
+
+  // Add movie to watchlist
+  Future<void> addMovieToWatchlist(String title) async {
+    final currentState = state;
+
+    if (currentState is! MovieDetailsLoaded) return;
+
+    if (currentState.movie.title != title) return;
+
+    emit(
+      currentState.copyWith(
+        isWatchlistLoading: true,
+        clearWatchlistError: true,
+      ),
+    );
+
+    final result = await addMovieToWatchlistUsecase(title);
+
+    if (isClosed) return;
+
+    final latestState = state;
+
+    if (latestState is! MovieDetailsLoaded) return;
+
+    if (latestState.movie.title != title) return;
+
+    result.fold(
+      (error) {
+        emit(
+          latestState.copyWith(
+            isWatchlistLoading: false,
+            watchlistError: error,
+          ),
+        );
+      },
+      (_) {
+        final updatedState = latestState.copyWith(
+          isWatchlisted: true,
+          isWatchlistLoading: false,
+          clearWatchlistError: true,
         );
         emit(updatedState);
       },

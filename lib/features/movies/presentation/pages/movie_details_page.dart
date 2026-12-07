@@ -174,7 +174,10 @@ class MovieDetailsPage extends StatelessWidget {
                         },
 
                         // Existing watchlist callback
-                        onToggleWatchlist: null,
+                        onToggleWatchlist: () {
+                          final cubit = context.read<MovieDetailsCubit>();
+                          cubit.addMovieToWatchlist(movie.title);
+                        },
                       ),
 
                       const SizedBox(height: 32),
