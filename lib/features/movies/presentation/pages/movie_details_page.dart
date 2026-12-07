@@ -12,6 +12,7 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_release_status.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
+import 'package:plotline_mobile/features/reviews/presentation/pages/movie_reviews_page.dart';
 import 'package:plotline_mobile/service_locator.dart';
 
 class MovieDetailsPage extends StatelessWidget {
@@ -174,15 +175,7 @@ class MovieDetailsPage extends StatelessWidget {
                         },
 
                         // Existing watchlist callback
-                        onToggleWatchlist: () {
-                          final cubit = context.read<MovieDetailsCubit>();
-                          
-                          if (state.isWatchlisted) {
-                            cubit.removeMovieFromWatchlist(movie.movieId);
-                          } else {
-                            cubit.addMovieToWatchlist(movie.title);
-                          }
-                        },
+                        onToggleWatchlist: null,
                       ),
 
                       const SizedBox(height: 32),
@@ -193,7 +186,17 @@ class MovieDetailsPage extends StatelessWidget {
                       const SizedBox(height: 32),
 
                       // Community reviews
-                      CommunityReviewsSection(),
+                      CommunityReviewsSection(
+                        onSeeReviewsTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  MovieReviewsPage(movie: movie),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
