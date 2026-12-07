@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/features/history/domain/usecases/get_is_watched_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
@@ -186,6 +185,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
       (_) {
         final updatedState = latestState.copyWith(
           isInHistory: true,
+          isWatchlisted: false,
           isHistoryLoading: false,
           clearHistoryError: true,
         );
