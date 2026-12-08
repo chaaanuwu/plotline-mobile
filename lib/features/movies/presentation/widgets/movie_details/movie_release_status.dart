@@ -7,10 +7,10 @@ class MovieReleaseStatus extends StatelessWidget {
 
   const MovieReleaseStatus({super.key, required this.movie});
 
-  String _getReleaseStatus(String releaseDate) {
-    if (releaseDate.isEmpty) return 'TBA';
+  String get releaseStatus {
+    if (movie.releaseDate.isEmpty) return 'TBA';
 
-    final date = DateTime.tryParse(releaseDate);
+    final date = DateTime.tryParse(movie.releaseDate);
     if (date == null) return 'TBA';
 
     final today = DateTime.now();
@@ -23,7 +23,7 @@ class MovieReleaseStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      _getReleaseStatus(movie.releaseDate),
+      releaseStatus,
       textAlign: TextAlign.center,
       style: TextStyle(
         color: context.theme.colorScheme.primary,

@@ -12,6 +12,7 @@ class MovieDetailsActions extends StatelessWidget {
   final VoidCallback? onMarkWatched;
   final VoidCallback? onToggleWatchlist;
   final ValueChanged<String>? onWriteReview;
+  final bool releasedStatus;
 
   // History
   final bool isInHistory;
@@ -31,6 +32,7 @@ class MovieDetailsActions extends StatelessWidget {
     this.isInWatchlist = false,
     this.isWatchlistLoading = true,
     required this.movieTitle,
+    required this.releasedStatus,
   });
 
   @override
@@ -52,10 +54,12 @@ class MovieDetailsActions extends StatelessWidget {
                     ? 'Already Watched'
                     : 'Mark as Watched',
                 child: BasicAppButton(
-                  onPressed: () {
-                    if (isHistoryLoading) return;
-                    onMarkWatched?.call();
-                  },
+                  onPressed: !releasedStatus
+                      ? null
+                      : () {
+                          if (isHistoryLoading) return;
+                          onMarkWatched?.call();
+                        },
                   height: 52,
                   backgroundColor: isInHistory ? secondaryColor : primaryColor,
                   textColor: Colors.white,

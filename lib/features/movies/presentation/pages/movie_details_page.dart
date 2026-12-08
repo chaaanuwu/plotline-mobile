@@ -117,6 +117,9 @@ class MovieDetailsPage extends StatelessWidget {
     final posterWidth = screenWidth * 0.42;
     final posterHeight = posterWidth * 1.5;
 
+    final isReleased =
+        MovieReleaseStatus(movie: movie).releaseStatus == 'RELEASED';
+
     return Scaffold(
       body: SingleChildScrollView(
         child: Stack(
@@ -167,6 +170,7 @@ class MovieDetailsPage extends StatelessWidget {
                         movieTitle: movie.title,
                         isInHistory: state.isInHistory,
                         isHistoryLoading: state.isHistoryLoading,
+                        releasedStatus: isReleased,
 
                         // watchlist status
                         isInWatchlist: state.isWatchlisted,
