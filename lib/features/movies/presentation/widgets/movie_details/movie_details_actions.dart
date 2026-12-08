@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_modern_animated_loader/flutter_animated_loader.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:plotline_mobile/common/helpers/app_snackbar.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/common/widgets/button/basic_app_button.dart';
 import 'package:plotline_mobile/common/widgets/review_sheet/review_sheet.dart';
@@ -139,17 +140,25 @@ class MovieDetailsActions extends StatelessWidget {
           width: double.infinity,
           child: BasicAppButton(
             onPressed: () {
-              ReviewSheet.show(
-                context: context,
-                movieTitle: movieTitle,
-                showRating: false,
-                onRatingChanged: (rating) {
-                  // Handle rating
-                },
-                onSubmit: (review) {
-                  onWriteReview?.call(review);
-                },
-              );
+              if (!isInHistory) {
+                AppSnackBar.showInfo(
+                  context,
+                  'You must mark the movie as watched first.',
+                );
+                return;
+              } else {
+                ReviewSheet.show(
+                  context: context,
+                  movieTitle: movieTitle,
+                  showRating: false,
+                  onRatingChanged: (rating) {
+                    // Handle rating
+                  },
+                  onSubmit: (review) {
+                    onWriteReview?.call(review);
+                  },
+                );
+              }
             },
             height: 52,
             backgroundColor: secondaryColor.withValues(alpha: 0.15),
