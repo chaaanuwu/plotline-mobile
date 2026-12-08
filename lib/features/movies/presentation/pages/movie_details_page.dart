@@ -12,6 +12,7 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_release_status.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
+import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/pages/movie_reviews_page.dart';
 import 'package:plotline_mobile/service_locator.dart';
 
@@ -27,18 +28,23 @@ class MovieDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) {
-        final cubit = sl<MovieDetailsCubit>();
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<MovieDetailsCubit>(
+          create: (_) {
+            final cubit = sl<MovieDetailsCubit>();
 
-        if (movie != null) {
-          cubit.initialize(movie!);
-        } else {
-          cubit.loadMovieById(movieId!);
-        }
+            if (movie != null) {
+              cubit.initialize(movie!);
+            } else {
+              cubit.loadMovieById(movieId!);
+            }
 
-        return cubit;
-      },
+            return cubit;
+          },
+        ),
+        BlocProvider<ReviewCubit>(create: (_) => sl<ReviewCubit>()),
+      ],
       child: BlocBuilder<MovieDetailsCubit, MovieDetailsState>(
         builder: (context, state) {
           if (state is MovieDetailsLoaded) {
@@ -177,6 +183,13 @@ class MovieDetailsPage extends StatelessWidget {
 
                         // Existing watchlist callback
                         onToggleWatchlist: null,
+
+                        onWriteReview: (review) {
+                          context.read<ReviewCubit>().addReview(
+                            movie.movieId,
+                            review,
+                          );
+                        },
                       ),
 
                       const SizedBox(height: 32),

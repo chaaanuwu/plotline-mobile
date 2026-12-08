@@ -36,6 +36,7 @@ import 'package:plotline_mobile/features/profile/presentation/cubit/user_profile
 import 'package:plotline_mobile/features/reviews/data/repository/review_repository_impl.dart';
 import 'package:plotline_mobile/features/reviews/data/sources/review_remote_data_source.dart';
 import 'package:plotline_mobile/features/reviews/domain/repository/review_repository.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_my_reviews_usecase.dart';
@@ -181,6 +182,10 @@ Future<void> initializeDependencies() async {
     () => GetCommunityReviewsUsecase(repository: sl<ReviewRepository>()),
   );
 
+  sl.registerLazySingleton<AddReviewUsecase>(
+    () => AddReviewUsecase(repository: sl<ReviewRepository>()),
+  ); // ADD REVIEW
+
   // REVIEW - PRESENTATION(WIDGET)
   sl.registerFactory<ReviewCubit>(
     () => ReviewCubit(
@@ -188,6 +193,7 @@ Future<void> initializeDependencies() async {
       getUserReviewsUsecase: sl<GetUserReviewsUsecase>(),
       getFeedReviewsUsecase: sl<GetFeedReviewsUsecase>(),
       getCommunityReviewsUsecase: sl<GetCommunityReviewsUsecase>(),
+      addReviewUsecase: sl<AddReviewUsecase>(),
     ),
   );
 

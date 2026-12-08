@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:plotline_mobile/core/usecase/usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_my_reviews_usecase.dart';
@@ -12,12 +13,14 @@ class ReviewCubit extends Cubit<ReviewState> {
   final GetUserReviewsUsecase getUserReviewsUsecase;
   final GetFeedReviewsUsecase getFeedReviewsUsecase;
   final GetCommunityReviewsUsecase getCommunityReviewsUsecase;
+  final AddReviewUsecase addReviewUsecase;
 
   ReviewCubit({
     required this.getMyReviewsUsecase,
     required this.getUserReviewsUsecase,
     required this.getFeedReviewsUsecase,
     required this.getCommunityReviewsUsecase,
+    required this.addReviewUsecase,
   }) : super(ReviewInitial());
 
   Future<void> getMyReviews() async {
@@ -98,6 +101,25 @@ class ReviewCubit extends Cubit<ReviewState> {
         debugPrint('Reviews data: $reviews');
 
         emit(ReviewLoaded(reviews));
+      },
+    );
+  }
+
+  Future<void> addReview(String movieId, String reviewText) async {
+    debugPrint('Adding review for movie: $movieId');
+
+    // emit(ReviewLoading());
+
+    final result = await addReviewUsecase((movieId, reviewText));
+
+    result.fold(
+      (failure) {
+        debugPrint('Add Review API failed: $failure');
+        emit(ReviewError(failure));
+      },
+      (_) {
+        debugPrint('Review added successfully');
+        emit(ReviewAdded());
       },
     );
   }

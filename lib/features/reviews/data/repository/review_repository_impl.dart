@@ -51,4 +51,17 @@ class ReviewRepositoryImpl implements ReviewRepository {
       (reviews) async => Right<String, List<ReviewEntity>>(reviews),
     );
   }
+
+  @override
+  Future<Either<String, Unit>> addReview(
+    String movieId,
+    String reviewText,
+  ) async {
+    final result = await remoteDataSource.addReview(movieId, reviewText);
+
+    return result.fold(
+      (error) async => Left<String, Unit>(error),
+      (result) async => Right<String, Unit>(result),
+    );
+  }
 }

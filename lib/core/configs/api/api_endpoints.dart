@@ -63,4 +63,7 @@ class ApiEndpoints {
   static String userReviews(String userId) => "$baseUrl/users/$userId/reviews";
   // COMMUNITY
   static String movieReviews(String movieId) => "$baseUrl/$movieId/reviews";
+
+  // ADD REVIEW
+  static String addReview(String movieId) => "$baseUrl/$movieId/review";
 }

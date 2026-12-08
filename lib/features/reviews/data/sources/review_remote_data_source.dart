@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:plotline_mobile/core/configs/api/api_endpoints.dart';
 import 'package:plotline_mobile/core/network/api_client.dart';
@@ -12,6 +13,8 @@ abstract class ReviewRemoteDataSource {
   Future<Either<String, List<ReviewModel>>> getFeedReviews();
 
   Future<Either<String, List<ReviewModel>>> getMovieReviews(String movieId);
+
+  Future<Either<String, Unit>> addReview(String movieId, String reviewText);
 }
 
 class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
@@ -128,6 +131,31 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
       }
 
       return Left('Failed to fetch reviews');
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> addReview(
+    String movieId,
+    String reviewText,
+  ) async {
+    try {
+      final response = await apiClient.dio.post(
+        ApiEndpoints.addReview(movieId),
+        data: {"review": reviewText},
+      );
+
+      if (response.statusCode == 201) {
+        return const Right(unit);
+      }
+
+      return Left(response.data['error'] as String? ?? "Failed to add review");
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data?['error'] as String?;
+
+      return Left(errorMessage ?? "Failed to add review");
     } catch (e) {
       return Left(e.toString());
     }

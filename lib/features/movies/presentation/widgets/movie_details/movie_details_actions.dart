@@ -10,7 +10,7 @@ class MovieDetailsActions extends StatelessWidget {
   final String movieTitle;
   final VoidCallback? onMarkWatched;
   final VoidCallback? onToggleWatchlist;
-  final VoidCallback? onWriteReview;
+  final ValueChanged<String>? onWriteReview;
 
   // History
   final bool isInHistory;
@@ -147,7 +147,7 @@ class MovieDetailsActions extends StatelessWidget {
                   // Handle rating
                 },
                 onSubmit: (review) {
-                  // Handle review submission
+                  onWriteReview?.call(review);
                 },
               );
             },
