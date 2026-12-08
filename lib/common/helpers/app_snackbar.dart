@@ -11,6 +11,15 @@ class AppSnackBar {
     );
   }
 
+  static void showInfo(BuildContext context, String message) {
+    _show(
+      context,
+      message,
+      backgroundColor: context.theme.colorScheme.surfaceContainerHighest,
+      icon: Icons.info_outline,
+    );
+  }
+
   static void showError(BuildContext context, String message) {
     _show(
       context,
@@ -34,13 +43,17 @@ class AppSnackBar {
         SnackBar(
           content: Row(
             children: [
-              Icon(icon, color: Colors.white, size: 22),
+              Icon(
+                icon,
+                color: context.isDarkMode ? Colors.white : Colors.black,
+                size: 22,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   message,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.isDarkMode ? Colors.white : Colors.black,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),

@@ -12,6 +12,8 @@ class ReviewLoaded extends ReviewState {
   ReviewLoaded(this.reviews);
 }
 
+class ReviewAdded extends ReviewState {}
+
 class ReviewError extends ReviewState {
   final String message;
 
