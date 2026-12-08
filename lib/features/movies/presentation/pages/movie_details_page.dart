@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:plotline_mobile/common/helpers/app_snackbar.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_cubit.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_state.dart';
@@ -13,6 +14,7 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
+import 'package:plotline_mobile/features/reviews/presentation/cubit/review_state.dart';
 import 'package:plotline_mobile/features/reviews/presentation/pages/movie_reviews_page.dart';
 import 'package:plotline_mobile/service_locator.dart';
 
@@ -45,18 +47,29 @@ class MovieDetailsPage extends StatelessWidget {
         ),
         BlocProvider<ReviewCubit>(create: (_) => sl<ReviewCubit>()),
       ],
-      child: BlocBuilder<MovieDetailsCubit, MovieDetailsState>(
-        builder: (context, state) {
-          if (state is MovieDetailsLoaded) {
-            return _buildMovieDetails(context, state);
+      child: BlocListener<ReviewCubit, ReviewState>(
+        listener: (context, reviewState) {
+          if (reviewState is ReviewError) {
+            AppSnackBar.showError(context, reviewState.message);
           }
 
-          if (state is MovieDetailsError) {
-            return _buildError(context, state.message);
+          if (reviewState is ReviewAdded) {
+            AppSnackBar.showSuccess(context, 'Review added successfully!');
           }
-
-          return const Scaffold(body: Center(child: MovieDetailsSkeleton()));
         },
+        child: BlocBuilder<MovieDetailsCubit, MovieDetailsState>(
+          builder: (context, state) {
+            if (state is MovieDetailsLoaded) {
+              return _buildMovieDetails(context, state);
+            }
+
+            if (state is MovieDetailsError) {
+              return _buildError(context, state.message);
+            }
+
+            return const Scaffold(body: Center(child: MovieDetailsSkeleton()));
+          },
+        ),
       ),
     );
   }
