@@ -50,4 +50,17 @@ class HistoryRepositoryImpl implements HistoryRepository {
       (unit) async => Right<String, Unit>(unit),
     );
   }
+
+  @override
+  Future<Either<String, Unit>> updateMovieRating(
+    String movieId,
+    int rating,
+  ) async {
+    final result = await remoteDataSource.updateMovieRating(movieId, rating);
+
+    return result.fold(
+      (error) async => Left<String, Unit>(error),
+      (result) async => Right<String, Unit>(result),
+    );
+  }
 }

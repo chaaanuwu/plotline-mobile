@@ -23,6 +23,10 @@ class MovieDetailsLoaded extends MovieDetailsState {
   final bool isWatchlistLoading;
   final String? watchlistError;
 
+  // Rating
+  final MovieRatingStatus movieRatingStatus;
+  final String? movieRatingError;
+
   MovieDetailsLoaded({
     required this.movie,
 
@@ -39,6 +43,10 @@ class MovieDetailsLoaded extends MovieDetailsState {
     this.isWatchlisted = false,
     this.isWatchlistLoading = true,
     this.watchlistError,
+
+    // Rating
+    required this.movieRatingStatus,
+    this.movieRatingError,
   });
 
   MovieDetailsLoaded copyWith({
@@ -60,6 +68,11 @@ class MovieDetailsLoaded extends MovieDetailsState {
     bool? isWatchlistLoading,
     String? watchlistError,
     bool clearWatchlistError = false,
+
+    // Rating
+    MovieRatingStatus? movieRatingStatus,
+    String? movieRatingError,
+    bool clearMovieRatingError = false,
   }) {
     return MovieDetailsLoaded(
       movie: movie ?? this.movie,
@@ -83,6 +96,10 @@ class MovieDetailsLoaded extends MovieDetailsState {
       watchlistError: clearWatchlistError
           ? null
           : watchlistError ?? this.watchlistError,
+      movieRatingStatus: movieRatingStatus ?? this.movieRatingStatus,
+      movieRatingError: clearMovieRatingError
+          ? null
+          : movieRatingError ?? this.movieRatingError,
     );
   }
 }
@@ -94,3 +111,5 @@ class MovieDetailsError extends MovieDetailsState {
 }
 
 enum ProfileCoverStatus { initial, loading, success, error }
+
+enum MovieRatingStatus { initial, loading, success, error }

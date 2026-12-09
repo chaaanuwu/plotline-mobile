@@ -24,6 +24,7 @@ import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_top_ra
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_trending_movies_usecase.dart';
 import 'package:plotline_mobile/features/history/domain/usecases/remove_movie_from_history_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/update_profile_cover_usecase.dart';
+import 'package:plotline_mobile/features/history/domain/usecases/update_movie_rating_usecase.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_cubit.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movies/movies_cubit.dart';
 import 'package:plotline_mobile/features/profile/data/repository/profile_repository_impl.dart';
@@ -249,6 +250,7 @@ Future<void> initializeDependencies() async {
       removeMovieFromHistoryUsecase: sl<RemoveMovieFromHistoryUsecase>(),
       addMovieToWatchlistUsecase: sl<AddMovieToWatchlistUsecase>(),
       removeMovieFromWatchlistUsecase: sl<RemoveMovieFromWatchlistUsecase>(),
+      updateMovieRatingUsecase: sl<UpdateMovieRatingUsecase>(),
     ),
   );
 
@@ -318,6 +320,10 @@ Future<void> initializeDependencies() async {
   sl.registerLazySingleton<GetHistoryUsecase>(
     () => GetHistoryUsecase(repository: sl<HistoryRepository>()),
   );
+
+  sl.registerLazySingleton<UpdateMovieRatingUsecase>(
+    () => UpdateMovieRatingUsecase(repository: sl<HistoryRepository>()),
+  ); // UPDATE MOVIE RATING
 
   sl.registerLazySingleton<GetIsWatchedUsecase>(
     () => GetIsWatchedUsecase(repository: sl<HistoryRepository>()),

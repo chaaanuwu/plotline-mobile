@@ -11,6 +11,7 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_metadata_row.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_overview_section.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_release_status.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/rating_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
@@ -172,11 +173,11 @@ class MovieDetailsPage extends StatelessWidget {
                         isHistoryLoading: state.isHistoryLoading,
                         releasedStatus: isReleased,
 
-                        // watchlist status
+                        // Watchlist status
                         isInWatchlist: state.isWatchlisted,
                         isWatchlistLoading: state.isWatchlistLoading,
 
-                        onMarkWatched: () {
+                        onMarkWatched: () async {
                           final cubit = context.read<MovieDetailsCubit>();
 
                           if (state.isInHistory) {
@@ -194,7 +195,28 @@ class MovieDetailsPage extends StatelessWidget {
                               },
                             );
                           } else {
-                            cubit.addMovieToHistory(movie.title);
+                            await cubit.addMovieToHistory(movie.title);
+
+                            if (!context.mounted) return;
+
+                            final updatedState = cubit.state;
+
+                            if (updatedState is MovieDetailsLoaded &&
+                                updatedState.isInHistory &&
+                                !updatedState.isHistoryLoading) {
+                              final selectedRating = await RatingSheet.show(
+                                context,
+                              );
+
+                              if (!context.mounted || selectedRating == null) {
+                                return;
+                              }
+
+                              await cubit.updateMovieRating(
+                                movie.movieId,
+                                selectedRating,
+                              );
+                            }
                           }
                         },
 

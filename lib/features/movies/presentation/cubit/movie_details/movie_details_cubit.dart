@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/features/history/domain/usecases/get_is_watched_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
@@ -5,6 +6,7 @@ import 'package:plotline_mobile/features/history/domain/usecases/add_watched_mov
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_movie_by_id_usecase.dart';
 import 'package:plotline_mobile/features/history/domain/usecases/remove_movie_from_history_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/update_profile_cover_usecase.dart';
+import 'package:plotline_mobile/features/history/domain/usecases/update_movie_rating_usecase.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_state.dart';
 import 'package:plotline_mobile/features/watchlist/domain/usecase/add_movie_to_watchlist_usecase.dart';
 import 'package:plotline_mobile/features/watchlist/domain/usecase/get_is_in_watchlist_usecase.dart';
@@ -19,6 +21,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   final RemoveMovieFromHistoryUsecase removeMovieFromHistoryUsecase;
   final AddMovieToWatchlistUsecase addMovieToWatchlistUsecase;
   final RemoveMovieFromWatchlistUsecase removeMovieFromWatchlistUsecase;
+  final UpdateMovieRatingUsecase updateMovieRatingUsecase;
 
   MovieDetailsCubit({
     required this.getMovieByIdUsecase,
@@ -29,6 +32,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
     required this.removeMovieFromHistoryUsecase,
     required this.addMovieToWatchlistUsecase,
     required this.removeMovieFromWatchlistUsecase,
+    required this.updateMovieRatingUsecase,
   }) : super(MovieDetailsInitial());
 
   // Load movie details using movie ID
@@ -44,7 +48,12 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
         emit(MovieDetailsError(error));
       },
       (movie) async {
-        emit(MovieDetailsLoaded(movie: movie));
+        emit(
+          MovieDetailsLoaded(
+            movie: movie,
+            movieRatingStatus: MovieRatingStatus.initial,
+          ),
+        );
 
         await Future.wait([
           checkWatchlistStatus(movie.movieId),
@@ -56,7 +65,12 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
 
   // Initialize with an existing movie
   Future<void> initialize(MovieEntity movie) async {
-    emit(MovieDetailsLoaded(movie: movie));
+    emit(
+      MovieDetailsLoaded(
+        movie: movie,
+        movieRatingStatus: MovieRatingStatus.initial,
+      ),
+    );
 
     await Future.wait([
       checkWatchlistStatus(movie.movieId),
@@ -319,6 +333,52 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
           clearWatchlistError: true,
         );
         emit(updatedState);
+      },
+    );
+  }
+
+  // Update Movie Rating
+  Future<void> updateMovieRating(String movieId, int rating) async {
+    final currentState = state;
+
+    if (currentState is! MovieDetailsLoaded) return;
+
+    if (currentState.movie.movieId != movieId) return;
+
+    emit(
+      currentState.copyWith(
+        movieRatingStatus: MovieRatingStatus.loading,
+        clearMovieRatingError: true,
+      ),
+    );
+
+    final result = await updateMovieRatingUsecase((movieId, rating));
+
+    if (isClosed) return;
+
+    final latestState = state;
+
+    if (latestState is! MovieDetailsLoaded) return;
+
+    if (latestState.movie.movieId != movieId) return;
+
+    result.fold(
+      (error) {
+        debugPrint('Failed to update movie rating: $error');
+
+        emit(
+          latestState.copyWith(
+            movieRatingStatus: MovieRatingStatus.error,
+            movieRatingError: error,
+          ),
+        );
+      },
+      (_) {
+        debugPrint('Movie rating updated successfully.');
+
+        emit(
+          latestState.copyWith(movieRatingStatus: MovieRatingStatus.success),
+        );
       },
     );
   }

@@ -12,4 +12,6 @@ abstract class HistoryRepository {
   Future<Either<String, Unit>> addMovieToHistory(String title);
 
   Future<Either<String, Unit>> removeMovieFromHistory(String movieId);
+
+  Future<Either<String, Unit>> updateMovieRating(String movieId, int rating);
 }

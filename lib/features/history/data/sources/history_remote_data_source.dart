@@ -15,6 +15,8 @@ abstract class HistoryRemoteDataSource {
   Future<Either<String, Unit>> addWatchedMovie(String title);
 
   Future<Either<String, Unit>> removeMovieFromHistory(String movieId);
+
+  Future<Either<String, Unit>> updateMovieRating(String movieId, int rating);
 }
 
 class HistoryRemoteDataSourceImpl implements HistoryRemoteDataSource {
@@ -96,6 +98,27 @@ class HistoryRemoteDataSourceImpl implements HistoryRemoteDataSource {
       }
 
       return Left('Failed to remove movie from history.');
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> updateMovieRating(
+    String movieId,
+    int rating,
+  ) async {
+    try {
+      final response = await apiClient.dio.put(
+        ApiEndpoints.updateMovieRating(movieId),
+        data: {'rating': rating},
+      );
+
+      if (response.statusCode == 200) {
+        return Right(unit);
+      }
+
+      return Left('Failed to update movie rating.');
     } catch (e) {
       return Left(e.toString());
     }
