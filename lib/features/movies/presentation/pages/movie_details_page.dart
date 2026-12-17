@@ -13,6 +13,7 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_release_status.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/rating_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/user_rating.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_state.dart';
@@ -156,10 +157,17 @@ class MovieDetailsPage extends StatelessWidget {
 
                       const SizedBox(height: 14),
 
+                      // Your rating
+                      if (state.isInHistory && state.historyRating != null)
+                        UserRatingStars(rating: state.historyRating!),
+                      
+
+                      const SizedBox(height: 8),
+
                       // Year, rating, language, and details
                       MovieMetadataRow(movie: movie),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
 
                       // Release status
                       MovieReleaseStatus(movie: movie),

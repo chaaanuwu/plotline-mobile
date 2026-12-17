@@ -112,10 +112,12 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
         emit(
           latestState.copyWith(
             isInHistory: history != null,
+            historyRating: history?.rating?.toDouble(),
             isHistoryLoading: false,
             clearHistoryError: true,
           ),
         );
+
         return history;
       },
     );
@@ -371,10 +373,11 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
         );
       },
       (_) {
-        debugPrint('Movie rating updated successfully.');
-
         emit(
-          latestState.copyWith(movieRatingStatus: MovieRatingStatus.success),
+          latestState.copyWith(
+            movieRatingStatus: MovieRatingStatus.success,
+            historyRating: rating.toDouble(),
+          ),
         );
       },
     );

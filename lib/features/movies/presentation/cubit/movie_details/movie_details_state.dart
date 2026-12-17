@@ -26,6 +26,7 @@ class MovieDetailsLoaded extends MovieDetailsState {
   // Rating
   final MovieRatingStatus movieRatingStatus;
   final String? movieRatingError;
+  final double? historyRating;
 
   MovieDetailsLoaded({
     required this.movie,
@@ -47,6 +48,7 @@ class MovieDetailsLoaded extends MovieDetailsState {
     // Rating
     required this.movieRatingStatus,
     this.movieRatingError,
+    this.historyRating,
   });
 
   MovieDetailsLoaded copyWith({
@@ -73,6 +75,8 @@ class MovieDetailsLoaded extends MovieDetailsState {
     MovieRatingStatus? movieRatingStatus,
     String? movieRatingError,
     bool clearMovieRatingError = false,
+    double? historyRating,
+    bool clearHistoryRating = false,
   }) {
     return MovieDetailsLoaded(
       movie: movie ?? this.movie,
@@ -100,6 +104,9 @@ class MovieDetailsLoaded extends MovieDetailsState {
       movieRatingError: clearMovieRatingError
           ? null
           : movieRatingError ?? this.movieRatingError,
+      historyRating: clearHistoryRating
+          ? null
+          : historyRating ?? this.historyRating,
     );
   }
 }
