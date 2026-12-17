@@ -14,6 +14,8 @@ abstract class ReviewRemoteDataSource {
 
   Future<Either<String, List<ReviewModel>>> getMovieReviews(String movieId);
 
+  Future<Either<String, Unit>> toggleReviewLike(String reviewId);
+
   Future<Either<String, Unit>> addReview(String movieId, String reviewText);
 }
 
@@ -131,6 +133,23 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
       }
 
       return Left('Failed to fetch reviews');
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> toggleReviewLike(String reviewId) async {
+    try {
+      final response = await apiClient.dio.patch(
+        ApiEndpoints.toggleLikeReview(reviewId),
+      );
+
+      if (response.statusCode == 200) {
+        return Right(unit);
+      }
+
+      return Left("Like review failed.");
     } catch (e) {
       return Left(e.toString());
     }

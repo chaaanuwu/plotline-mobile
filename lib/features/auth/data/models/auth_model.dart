@@ -6,7 +6,7 @@ class AuthModel extends AuthEntity {
   factory AuthModel.fromJson(Map<String, dynamic> json) {
     return AuthModel(
       token: json['token']?.toString() ?? '',
-      userId: json['userId']?.toString() ?? '',
+      userId: json['user']?['_id']?.toString() ?? '',
     );
   }
 

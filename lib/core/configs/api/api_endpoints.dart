@@ -67,6 +67,9 @@ class ApiEndpoints {
   // COMMUNITY
   static String movieReviews(String movieId) => "$baseUrl/$movieId/reviews";
 
+  static String toggleLikeReview(String reviewId) =>
+      "$baseUrl/reviews/$reviewId"; // TOGGLE LIKE REVIEW
+
   // ADD REVIEW
   static String addReview(String movieId) => "$baseUrl/$movieId/review";
 }

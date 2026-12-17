@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:plotline_mobile/features/auth/data/models/auth_model.dart';
 
@@ -7,6 +8,8 @@ abstract class AuthLocalDataSource {
   Future<void> saveAuth(AuthModel auth);
 
   Future<AuthModel?> getAuth();
+
+  Future<String?> getUserId();
 
   Future<void> removeAuth();
 }
@@ -45,6 +48,19 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       await removeAuth();
       return null;
     }
+  }
+
+  @override
+  Future<String?> getUserId() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final authData = prefs.getString(_authKey);
+
+    if (authData == null) return null;
+
+    final Map<String, dynamic> json = jsonDecode(authData);
+
+    return json['userId']?.toString();
   }
 
   @override

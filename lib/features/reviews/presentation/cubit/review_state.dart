@@ -12,6 +12,18 @@ class ReviewLoaded extends ReviewState {
   ReviewLoaded(this.reviews);
 }
 
+class ReviewLikeLoading extends ReviewState {
+  final String reviewId;
+
+  ReviewLikeLoading(this.reviewId);
+}
+
+class ReviewLikeSuccess extends ReviewState {
+  final List<ReviewEntity> reviews;
+
+  ReviewLikeSuccess(this.reviews);
+}
+
 class ReviewAdded extends ReviewState {}
 
 class ReviewError extends ReviewState {

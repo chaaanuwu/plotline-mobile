@@ -53,6 +53,16 @@ class ReviewRepositoryImpl implements ReviewRepository {
   }
 
   @override
+  Future<Either<String, Unit>> toggleReviewLike(String reviewId) async {
+    final result = await remoteDataSource.toggleReviewLike(reviewId);
+
+    return result.fold(
+      (error) async => Left<String, Unit>(error),
+      (result) async => Right<String, Unit>(result),
+    );
+  }
+
+  @override
   Future<Either<String, Unit>> addReview(
     String movieId,
     String reviewText,

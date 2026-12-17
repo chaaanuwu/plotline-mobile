@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+import 'package:plotline_mobile/common/helpers/auth_helper.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/common/widgets/movie_poster/poster_card.dart';
 import 'package:plotline_mobile/common/widgets/review_comment_sheet/review_comment_sheet.dart';
 import 'package:plotline_mobile/core/configs/assets/app_images.dart';
 import 'package:plotline_mobile/core/configs/urls/image_config.dart';
 import 'package:plotline_mobile/features/profile/presentation/pages/profile_page.dart';
+import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/genre_chip.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/review_action.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/review_options.dart';
@@ -23,6 +27,23 @@ class ReviewItemState extends State<ReviewItem> {
   bool _isSaved = false;
   int _likeCount = 0;
   final int _commentCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeReview();
+  }
+
+  Future<void> _initializeReview() async {
+    final userId = await AuthHelper.getUserId();
+
+    if (!mounted) return;
+
+    setState(() {
+      _likeCount = widget.reviewData.likedBy.length;
+      _isLiked = userId != null && widget.reviewData.likedBy.contains(userId);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,16 +90,21 @@ class ReviewItemState extends State<ReviewItem> {
               children: [
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(context, MaterialPageRoute(
-                      builder: (context) => ProfilePage(userId: user.userId),
-                    ));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ProfilePage(userId: user.userId),
+                      ),
+                    );
                   },
                   child: CircleAvatar(
                     radius: 22,
                     backgroundImage:
-                        user.avatar != null && user.avatar!.toString().isNotEmpty
+                        user.avatar != null &&
+                            user.avatar!.toString().isNotEmpty
                         ? NetworkImage(user.avatar!)
-                        : const AssetImage(AppImages.defaultpfp) as ImageProvider,
+                        : const AssetImage(AppImages.defaultpfp)
+                              as ImageProvider,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -261,11 +287,17 @@ class ReviewItemState extends State<ReviewItem> {
                     label: _likeCount == 0 ? 'Like' : '$_likeCount',
                     isActive: _isLiked,
                     activeColor: const Color(0xFFEF476F),
-                    onTap: () {
+                    onTap: () async {
+                      final wasLiked = _isLiked;
+
                       setState(() {
-                        _isLiked = !_isLiked;
-                        _likeCount += _isLiked ? 1 : -1;
+                        _isLiked = !wasLiked;
+                        _likeCount += wasLiked ? -1 : 1;
                       });
+
+                      await context.read<ReviewCubit>().toggleReviewLike(
+                        widget.reviewData.reviewId,
+                      );
                     },
                   ),
                 ),
@@ -300,29 +332,37 @@ class ReviewItemState extends State<ReviewItem> {
   String _formatDate(dynamic value) {
     if (value == null) return '';
 
-    final date = DateTime.tryParse(value.toString());
-    if (date == null) return value.toString().split(' ').first;
+    final DateTime? date = value is DateTime
+        ? value.toLocal()
+        : DateTime.tryParse(value.toString())?.toLocal();
+
+    if (date == null) return value.toString();
 
     final difference = DateTime.now().difference(date);
 
     if (difference.isNegative) {
-      return '${date.day}/${date.month}/${date.year}';
+      return DateFormat('MMM dd, yyyy').format(date);
     }
+
     if (difference.inSeconds < 60) return 'Just now';
+
     if (difference.inMinutes < 60) {
       return '${difference.inMinutes}m ago';
     }
+
     if (difference.inHours < 24) {
       return '${difference.inHours}h ago';
     }
+
     if (difference.inDays < 7) {
       return '${difference.inDays}d ago';
     }
+
     if (difference.inDays < 30) {
       return '${(difference.inDays / 7).floor()}w ago';
     }
 
-    return '${date.day}/${date.month}/${date.year}';
+    return DateFormat('MMM dd, yyyy').format(date);
   }
 
   void _showOptions(BuildContext context) {
