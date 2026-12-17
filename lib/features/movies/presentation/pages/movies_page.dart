@@ -6,6 +6,8 @@ import 'package:plotline_mobile/features/movies/presentation/cubit/movies/movies
 import 'package:plotline_mobile/features/movies/presentation/widgets/movies/movies_hero_section.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movies/top_rated_section.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movies/trending_section.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movies/movie_section_skeleton.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movies/movies_hero_skeleton.dart';
 
 class MoviesPage extends StatefulWidget {
   const MoviesPage({super.key});
@@ -21,7 +23,15 @@ class _MoviesPageState extends State<MoviesPage> {
       body: BlocBuilder<MoviesCubit, MoviesState>(
         builder: (context, state) {
           if (state is MoviesLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const SingleChildScrollView(
+              child: Column(
+                children: [
+                  MoviesHeroSkeleton(),
+                  MovieSectionSkeleton(showTrendingIcon: true),
+                  MovieSectionSkeleton(),
+                ],
+              ),
+            );
           }
 
           if (state is MoviesError) {

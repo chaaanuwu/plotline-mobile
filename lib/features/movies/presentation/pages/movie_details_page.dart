@@ -16,7 +16,7 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/rating_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/user_rating.dart';
-import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details/movie_details_skeleton.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_state.dart';
 import 'package:plotline_mobile/features/reviews/presentation/pages/movie_reviews_page.dart';
