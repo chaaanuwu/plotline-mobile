@@ -6,6 +6,7 @@ import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_re
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_my_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_user_reviews_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/toggle_review_like_usecase.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_state.dart';
 
 class ReviewCubit extends Cubit<ReviewState> {
@@ -13,6 +14,7 @@ class ReviewCubit extends Cubit<ReviewState> {
   final GetUserReviewsUsecase getUserReviewsUsecase;
   final GetFeedReviewsUsecase getFeedReviewsUsecase;
   final GetCommunityReviewsUsecase getCommunityReviewsUsecase;
+  final ToggleReviewLikeUsecase toggleReviewLikeUsecase;
   final AddReviewUsecase addReviewUsecase;
 
   ReviewCubit({
@@ -21,6 +23,7 @@ class ReviewCubit extends Cubit<ReviewState> {
     required this.getFeedReviewsUsecase,
     required this.getCommunityReviewsUsecase,
     required this.addReviewUsecase,
+    required this.toggleReviewLikeUsecase,
   }) : super(ReviewInitial());
 
   Future<void> getMyReviews() async {
@@ -101,6 +104,21 @@ class ReviewCubit extends Cubit<ReviewState> {
         debugPrint('Reviews data: $reviews');
 
         emit(ReviewLoaded(reviews));
+      },
+    );
+  }
+
+  Future<void> toggleReviewLike(String reviewId) async {
+    debugPrint('Toggling review like for: $reviewId');
+
+    final result = await toggleReviewLikeUsecase(reviewId);
+
+    result.fold(
+      (failure) {
+        debugPrint('Reviews API failed: $failure');
+      },
+      (_) {
+        debugPrint('Review Toggle Success');
       },
     );
   }

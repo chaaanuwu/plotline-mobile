@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:plotline_mobile/common/helpers/auth_helper.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
@@ -7,6 +8,7 @@ import 'package:plotline_mobile/common/widgets/review_comment_sheet/review_comme
 import 'package:plotline_mobile/core/configs/assets/app_images.dart';
 import 'package:plotline_mobile/core/configs/urls/image_config.dart';
 import 'package:plotline_mobile/features/profile/presentation/pages/profile_page.dart';
+import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/genre_chip.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/review_action.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/review_options.dart';
@@ -285,11 +287,17 @@ class ReviewItemState extends State<ReviewItem> {
                     label: _likeCount == 0 ? 'Like' : '$_likeCount',
                     isActive: _isLiked,
                     activeColor: const Color(0xFFEF476F),
-                    onTap: () {
+                    onTap: () async {
+                      final wasLiked = _isLiked;
+
                       setState(() {
-                        _isLiked = !_isLiked;
-                        _likeCount += _isLiked ? 1 : -1;
+                        _isLiked = !wasLiked;
+                        _likeCount += wasLiked ? -1 : 1;
                       });
+
+                      await context.read<ReviewCubit>().toggleReviewLike(
+                        widget.reviewData.reviewId,
+                      );
                     },
                   ),
                 ),
