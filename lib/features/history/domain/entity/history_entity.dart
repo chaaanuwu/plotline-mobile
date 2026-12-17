@@ -4,12 +4,14 @@ class HistoryEntity {
   final String id;
   final String userId;
   final HistoryMovieEntity movie;
+  final int? rating;
   final String watchedAt;
 
   HistoryEntity({
     required this.id,
     required this.userId,
     required this.movie,
+    this.rating,
     required this.watchedAt,
   });
 }

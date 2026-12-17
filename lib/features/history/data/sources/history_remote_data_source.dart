@@ -1,7 +1,10 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:plotline_mobile/core/configs/api/api_endpoints.dart';
 import 'package:plotline_mobile/core/network/api_client.dart';
+import 'package:plotline_mobile/features/history/data/models/history_model.dart';
 import 'package:plotline_mobile/features/history/data/models/history_result_model.dart';
+import 'package:plotline_mobile/features/history/domain/entity/history_entity.dart';
 import 'package:plotline_mobile/features/history/domain/entity/history_result_entity.dart';
 
 abstract class HistoryRemoteDataSource {
@@ -10,7 +13,7 @@ abstract class HistoryRemoteDataSource {
     int page,
   );
 
-  Future<Either<String, bool>> isInHistory(String movieId);
+  Future<Either<String, HistoryEntity?>> getMovieHistory(String movieId);
 
   Future<Either<String, Unit>> addWatchedMovie(String title);
 
@@ -54,15 +57,25 @@ class HistoryRemoteDataSourceImpl implements HistoryRemoteDataSource {
   }
 
   @override
-  Future<Either<String, bool>> isInHistory(String movieId) async {
+  Future<Either<String, HistoryEntity?>> getMovieHistory(String movieId) async {
     try {
       final response = await apiClient.dio.get(ApiEndpoints.isWatched(movieId));
 
       if (response.statusCode == 200) {
-        return Right(response.data['data'] != null ? true : false);
+        final data = response.data['data'];
+
+        if (data == null) {
+          return const Right(null);
+        }
+
+        return Right(HistoryModel.fromJson(data));
       }
 
       return Left('Failed to fetch history');
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data?['message'] as String?;
+
+      return Left(errorMessage ?? "Failed to get movie history.");
     } catch (e) {
       return Left(e.toString());
     }
@@ -119,6 +132,10 @@ class HistoryRemoteDataSourceImpl implements HistoryRemoteDataSource {
       }
 
       return Left('Failed to update movie rating.');
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data?['message'] as String?;
+
+      return Left(errorMessage ?? "Failed to update movie rating.");
     } catch (e) {
       return Left(e.toString());
     }

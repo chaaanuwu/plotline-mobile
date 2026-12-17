@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:plotline_mobile/features/history/domain/usecases/get_is_watched_usecase.dart';
+import 'package:plotline_mobile/features/history/domain/entity/history_entity.dart';
+import 'package:plotline_mobile/features/history/domain/usecases/get_movie_history_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
 import 'package:plotline_mobile/features/history/domain/usecases/add_watched_movie_usecase.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/usecase/get_movie_by_id_usecase.dart';
@@ -16,7 +17,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   final GetMovieByIdUsecase getMovieByIdUsecase;
   final UpdateProfileCoverUsecase updateProfileCoverUsecase;
   final GetIsInWatchlistUsecase isMovieWatchlistedUsecase;
-  final GetIsWatchedUsecase isMovieInHistoryUsecase;
+  final GetMovieHistoryUsecase getMovieHistoryUsecase;
   final AddWatchedMovieUsecase addWatchedMovieUsecase;
   final RemoveMovieFromHistoryUsecase removeMovieFromHistoryUsecase;
   final AddMovieToWatchlistUsecase addMovieToWatchlistUsecase;
@@ -27,7 +28,7 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
     required this.getMovieByIdUsecase,
     required this.updateProfileCoverUsecase,
     required this.isMovieWatchlistedUsecase,
-    required this.isMovieInHistoryUsecase,
+    required this.getMovieHistoryUsecase,
     required this.addWatchedMovieUsecase,
     required this.removeMovieFromHistoryUsecase,
     required this.addMovieToWatchlistUsecase,
@@ -79,43 +80,43 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   }
 
   // Check whether movie is in history
-  Future<void> checkHistoryStatus(String movieId) async {
+  Future<HistoryEntity?> checkHistoryStatus(String movieId) async {
     final currentState = state;
 
-    if (currentState is! MovieDetailsLoaded) return;
-
-    if (currentState.movie.movieId != movieId) return;
+    if (currentState is! MovieDetailsLoaded) return null;
+    if (currentState.movie.movieId != movieId) return null;
 
     emit(
       currentState.copyWith(isHistoryLoading: true, clearHistoryError: true),
     );
 
-    final result = await isMovieInHistoryUsecase(
-      IsInHistoryParams(movieId: movieId),
+    final result = await getMovieHistoryUsecase(
+      GetMovieHistoryParams(movieId: movieId),
     );
 
-    if (isClosed) return;
+    if (isClosed) return null;
 
     final latestState = state;
 
-    if (latestState is! MovieDetailsLoaded) return;
+    if (latestState is! MovieDetailsLoaded) return null;
+    if (latestState.movie.movieId != movieId) return null;
 
-    if (latestState.movie.movieId != movieId) return;
-
-    result.fold(
+    return result.fold(
       (error) {
         emit(
           latestState.copyWith(isHistoryLoading: false, historyError: error),
         );
+        return null;
       },
-      (isInHistory) {
+      (history) {
         emit(
           latestState.copyWith(
-            isInHistory: isInHistory,
+            isInHistory: history != null,
             isHistoryLoading: false,
             clearHistoryError: true,
           ),
         );
+        return history;
       },
     );
   }
@@ -338,12 +339,10 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   }
 
   // Update Movie Rating
-  Future<void> updateMovieRating(String movieId, int rating) async {
+  Future<void> updateMovieRating(String historyId, int rating) async {
     final currentState = state;
 
     if (currentState is! MovieDetailsLoaded) return;
-
-    if (currentState.movie.movieId != movieId) return;
 
     emit(
       currentState.copyWith(
@@ -352,15 +351,13 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
       ),
     );
 
-    final result = await updateMovieRatingUsecase((movieId, rating));
+    final result = await updateMovieRatingUsecase((historyId, rating));
 
     if (isClosed) return;
 
     final latestState = state;
 
     if (latestState is! MovieDetailsLoaded) return;
-
-    if (latestState.movie.movieId != movieId) return;
 
     result.fold(
       (error) {

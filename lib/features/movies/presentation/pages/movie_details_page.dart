@@ -212,8 +212,14 @@ class MovieDetailsPage extends StatelessWidget {
                                 return;
                               }
 
-                              await cubit.updateMovieRating(
+                              final history = await cubit.checkHistoryStatus(
                                 movie.movieId,
+                              );
+
+                              if (history == null || !context.mounted) return;
+
+                              await cubit.updateMovieRating(
+                                history.id,
                                 selectedRating,
                               );
                             }
