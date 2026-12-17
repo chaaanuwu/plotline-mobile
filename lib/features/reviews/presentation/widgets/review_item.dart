@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:plotline_mobile/common/helpers/auth_helper.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/common/widgets/movie_poster/poster_card.dart';
 import 'package:plotline_mobile/common/widgets/review_comment_sheet/review_comment_sheet.dart';
@@ -24,6 +25,23 @@ class ReviewItemState extends State<ReviewItem> {
   bool _isSaved = false;
   int _likeCount = 0;
   final int _commentCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeReview();
+  }
+
+  Future<void> _initializeReview() async {
+    final userId = await AuthHelper.getUserId();
+
+    if (!mounted) return;
+
+    setState(() {
+      _likeCount = widget.reviewData.likedBy.length;
+      _isLiked = userId != null && widget.reviewData.likedBy.contains(userId);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
