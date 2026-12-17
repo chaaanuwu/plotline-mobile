@@ -80,48 +80,60 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   }
 
   // Check whether movie is in history
-  Future<HistoryEntity?> checkHistoryStatus(String movieId) async {
-    final currentState = state;
+  
+Future<HistoryEntity?> checkHistoryStatus(String movieId) async {
+  final currentState = state;
 
-    if (currentState is! MovieDetailsLoaded) return null;
-    if (currentState.movie.movieId != movieId) return null;
+  if (currentState is! MovieDetailsLoaded) return null;
+  if (currentState.movie.movieId != movieId) return null;
 
-    emit(
-      currentState.copyWith(isHistoryLoading: true, clearHistoryError: true),
-    );
+  emit(
+    currentState.copyWith(
+      isHistoryLoading: true,
+      clearHistoryError: true,
+    ),
+  );
 
-    final result = await getMovieHistoryUsecase(
-      GetMovieHistoryParams(movieId: movieId),
-    );
+  final result = await getMovieHistoryUsecase(
+    GetMovieHistoryParams(movieId: movieId),
+  );
 
-    if (isClosed) return null;
+  if (isClosed) return null;
 
-    final latestState = state;
+  final latestState = state;
 
-    if (latestState is! MovieDetailsLoaded) return null;
-    if (latestState.movie.movieId != movieId) return null;
+  if (latestState is! MovieDetailsLoaded) return null;
+  if (latestState.movie.movieId != movieId) return null;
 
-    return result.fold(
-      (error) {
-        emit(
-          latestState.copyWith(isHistoryLoading: false, historyError: error),
-        );
-        return null;
-      },
-      (history) {
-        emit(
-          latestState.copyWith(
-            isInHistory: history != null,
-            historyRating: history?.rating?.toDouble(),
-            isHistoryLoading: false,
-            clearHistoryError: true,
-          ),
-        );
+  return result.fold(
+    (error) {
+      emit(
+        latestState.copyWith(
+          isHistoryLoading: false,
+          historyError: error,
+        ),
+      );
 
-        return history;
-      },
-    );
-  }
+      return null;
+    },
+    (history) {
+      emit(
+        latestState.copyWith(
+          isInHistory: history != null,
+          historyRecord: history,
+          historyRating: history?.rating?.toDouble(),
+          isHistoryLoading: false,
+          clearHistoryError: true,
+          clearHistoryRecord: history == null,
+          clearHistoryRating: history?.rating == null,
+        ),
+      );
+
+      return history;
+    },
+  );
+}
+
 
   // Check whether movie is in watchlist
   Future<void> checkWatchlistStatus(String movieId) async {
@@ -341,47 +353,58 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   }
 
   // Update Movie Rating
-  Future<void> updateMovieRating(String historyId, int rating) async {
-    final currentState = state;
+  
+Future<void> updateMovieRating(
+  String historyId,
+  int rating,
+) async {
+  final currentState = state;
 
-    if (currentState is! MovieDetailsLoaded) return;
+  if (currentState is! MovieDetailsLoaded) return;
 
-    emit(
-      currentState.copyWith(
-        movieRatingStatus: MovieRatingStatus.loading,
-        clearMovieRatingError: true,
-      ),
-    );
+  if (currentState.historyRecord?.id != historyId) return;
 
-    final result = await updateMovieRatingUsecase((historyId, rating));
+  emit(
+    currentState.copyWith(
+      movieRatingStatus: MovieRatingStatus.loading,
+      clearMovieRatingError: true,
+    ),
+  );
 
-    if (isClosed) return;
+  final result = await updateMovieRatingUsecase(
+    (historyId, rating),
+  );
 
-    final latestState = state;
+  if (isClosed) return;
 
-    if (latestState is! MovieDetailsLoaded) return;
+  final latestState = state;
 
-    result.fold(
-      (error) {
-        debugPrint('Failed to update movie rating: $error');
+  if (latestState is! MovieDetailsLoaded) return;
 
-        emit(
-          latestState.copyWith(
-            movieRatingStatus: MovieRatingStatus.error,
-            movieRatingError: error,
-          ),
-        );
-      },
-      (_) {
-        emit(
-          latestState.copyWith(
-            movieRatingStatus: MovieRatingStatus.success,
-            historyRating: rating.toDouble(),
-          ),
-        );
-      },
-    );
-  }
+  result.fold(
+    (error) {
+      debugPrint('Failed to update movie rating: $error');
+
+      emit(
+        latestState.copyWith(
+          movieRatingStatus: MovieRatingStatus.error,
+          movieRatingError: error,
+        ),
+      );
+    },
+    (_) {
+      debugPrint('Movie rating updated successfully.');
+
+      emit(
+        latestState.copyWith(
+          movieRatingStatus: MovieRatingStatus.success,
+          historyRating: rating.toDouble(),
+        ),
+      );
+    },
+  );
+}
+
 
   // Update profile cover using movie backdrop
   Future<void> updateProfileCover() async {

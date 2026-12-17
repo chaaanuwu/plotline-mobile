@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/common/helpers/app_snackbar.dart';
+import 'package:plotline_mobile/core/configs/urls/image_config.dart';
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_cubit.dart';
 import 'package:plotline_mobile/features/movies/presentation/cubit/movie_details/movie_details_state.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/community_reviews_section.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/history_section.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_backdrop.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_details_actions.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_details_header.dart';
@@ -119,6 +121,9 @@ class MovieDetailsPage extends StatelessWidget {
     final posterWidth = screenWidth * 0.42;
     final posterHeight = posterWidth * 1.5;
 
+    final coverCardWidth = screenWidth * 0.48;
+    final coverCardHeight = coverCardWidth * 0.6;
+
     final isReleased =
         MovieReleaseStatus(movie: movie).releaseStatus == 'RELEASED';
 
@@ -160,7 +165,6 @@ class MovieDetailsPage extends StatelessWidget {
                       // Your rating
                       if (state.isInHistory && state.historyRating != null)
                         UserRatingStars(rating: state.historyRating!),
-                      
 
                       const SizedBox(height: 8),
 
@@ -209,28 +213,33 @@ class MovieDetailsPage extends StatelessWidget {
 
                             final updatedState = cubit.state;
 
-                            if (updatedState is MovieDetailsLoaded &&
-                                updatedState.isInHistory &&
-                                !updatedState.isHistoryLoading) {
-                              final selectedRating = await RatingSheet.show(
-                                context,
-                              );
-
-                              if (!context.mounted || selectedRating == null) {
-                                return;
-                              }
-
-                              final history = await cubit.checkHistoryStatus(
-                                movie.movieId,
-                              );
-
-                              if (history == null || !context.mounted) return;
-
-                              await cubit.updateMovieRating(
-                                history.id,
-                                selectedRating,
-                              );
+                            if (updatedState is! MovieDetailsLoaded ||
+                                !updatedState.isInHistory ||
+                                updatedState.isHistoryLoading) {
+                              return;
                             }
+
+                            // Fetch and cache the newly created history record.
+                            final history = await cubit.checkHistoryStatus(
+                              movie.movieId,
+                            );
+
+                            if (history == null || !context.mounted) return;
+
+                            // Show rating sheet.
+                            final selectedRating = await RatingSheet.show(
+                              context,
+                            );
+
+                            if (!context.mounted || selectedRating == null) {
+                              return;
+                            }
+
+                            // Update using the cached history ID.
+                            await cubit.updateMovieRating(
+                              history.id,
+                              selectedRating,
+                            );
                           }
                         },
 
@@ -250,6 +259,18 @@ class MovieDetailsPage extends StatelessWidget {
 
                       // Movie overview
                       MovieOverviewSection(movie: movie),
+
+                      const SizedBox(height: 32),
+
+                      if (state.historyRecord != null)
+                        HistorySection(
+                          title: movie.title,
+                          cover:
+                              '${ImageConfig.tmdbBackdropBaseUrl}${movie.backdropPath}',
+                          watchedDate: state.historyRecord!.watchedAt,
+                          height: coverCardHeight,
+                          width: coverCardWidth,
+                        ),
 
                       const SizedBox(height: 32),
 

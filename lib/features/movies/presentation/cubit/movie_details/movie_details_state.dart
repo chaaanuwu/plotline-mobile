@@ -1,4 +1,6 @@
+
 import 'package:plotline_mobile/features/movie_catalog/domain/entity/movie_entity.dart';
+import 'package:plotline_mobile/features/history/domain/entity/history_entity.dart';
 
 abstract class MovieDetailsState {}
 
@@ -17,6 +19,8 @@ class MovieDetailsLoaded extends MovieDetailsState {
   final bool isInHistory;
   final bool isHistoryLoading;
   final String? historyError;
+  final HistoryEntity? historyRecord;
+  final double? historyRating;
 
   // Watchlist
   final bool isWatchlisted;
@@ -26,7 +30,6 @@ class MovieDetailsLoaded extends MovieDetailsState {
   // Rating
   final MovieRatingStatus movieRatingStatus;
   final String? movieRatingError;
-  final double? historyRating;
 
   MovieDetailsLoaded({
     required this.movie,
@@ -39,6 +42,8 @@ class MovieDetailsLoaded extends MovieDetailsState {
     this.isInHistory = false,
     this.isHistoryLoading = true,
     this.historyError,
+    this.historyRecord,
+    this.historyRating,
 
     // Watchlist
     this.isWatchlisted = false,
@@ -48,7 +53,6 @@ class MovieDetailsLoaded extends MovieDetailsState {
     // Rating
     required this.movieRatingStatus,
     this.movieRatingError,
-    this.historyRating,
   });
 
   MovieDetailsLoaded copyWith({
@@ -64,6 +68,10 @@ class MovieDetailsLoaded extends MovieDetailsState {
     bool? isHistoryLoading,
     String? historyError,
     bool clearHistoryError = false,
+    HistoryEntity? historyRecord,
+    bool clearHistoryRecord = false,
+    double? historyRating,
+    bool clearHistoryRating = false,
 
     // Watchlist
     bool? isWatchlisted,
@@ -75,14 +83,13 @@ class MovieDetailsLoaded extends MovieDetailsState {
     MovieRatingStatus? movieRatingStatus,
     String? movieRatingError,
     bool clearMovieRatingError = false,
-    double? historyRating,
-    bool clearHistoryRating = false,
   }) {
     return MovieDetailsLoaded(
       movie: movie ?? this.movie,
 
       // Profile cover
-      profileCoverStatus: profileCoverStatus ?? this.profileCoverStatus,
+      profileCoverStatus:
+          profileCoverStatus ?? this.profileCoverStatus,
       profileCoverError: clearProfileCoverError
           ? null
           : profileCoverError ?? this.profileCoverError,
@@ -93,20 +100,27 @@ class MovieDetailsLoaded extends MovieDetailsState {
       historyError: clearHistoryError
           ? null
           : historyError ?? this.historyError,
-
-      // Watchlist
-      isWatchlisted: isWatchlisted ?? this.isWatchlisted,
-      isWatchlistLoading: isWatchlistLoading ?? this.isWatchlistLoading,
-      watchlistError: clearWatchlistError
+      historyRecord: clearHistoryRecord
           ? null
-          : watchlistError ?? this.watchlistError,
-      movieRatingStatus: movieRatingStatus ?? this.movieRatingStatus,
-      movieRatingError: clearMovieRatingError
-          ? null
-          : movieRatingError ?? this.movieRatingError,
+          : historyRecord ?? this.historyRecord,
       historyRating: clearHistoryRating
           ? null
           : historyRating ?? this.historyRating,
+
+      // Watchlist
+      isWatchlisted: isWatchlisted ?? this.isWatchlisted,
+      isWatchlistLoading:
+          isWatchlistLoading ?? this.isWatchlistLoading,
+      watchlistError: clearWatchlistError
+          ? null
+          : watchlistError ?? this.watchlistError,
+
+      // Rating
+      movieRatingStatus:
+          movieRatingStatus ?? this.movieRatingStatus,
+      movieRatingError: clearMovieRatingError
+          ? null
+          : movieRatingError ?? this.movieRatingError,
     );
   }
 }
@@ -117,6 +131,16 @@ class MovieDetailsError extends MovieDetailsState {
   MovieDetailsError(this.message);
 }
 
-enum ProfileCoverStatus { initial, loading, success, error }
+enum ProfileCoverStatus {
+  initial,
+  loading,
+  success,
+  error,
+}
 
-enum MovieRatingStatus { initial, loading, success, error }
+enum MovieRatingStatus {
+  initial,
+  loading,
+  success,
+  error,
+}
