@@ -6,6 +6,7 @@ class HistoryModel extends HistoryEntity {
     required super.id,
     required super.userId,
     required super.movie,
+    super.rating,
     required super.watchedAt,
   });
 
@@ -15,6 +16,7 @@ class HistoryModel extends HistoryEntity {
     movie: HistoryMovieModel.fromJson(
       Map<String, dynamic>.from(json['movieId'] as Map),
     ),
+    rating: json['rating'],
     watchedAt: json['watchedAt'],
   );
 }

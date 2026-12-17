@@ -11,7 +11,9 @@ import 'package:plotline_mobile/features/movies/presentation/widgets/movie_detai
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_metadata_row.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_overview_section.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/movie_release_status.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/rating_sheet.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/remove_watched_bottom_sheet.dart';
+import 'package:plotline_mobile/features/movies/presentation/widgets/movie_details/user_rating.dart';
 import 'package:plotline_mobile/features/movies/presentation/widgets/skeletons/movie_details_skeleton.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_state.dart';
@@ -155,10 +157,17 @@ class MovieDetailsPage extends StatelessWidget {
 
                       const SizedBox(height: 14),
 
+                      // Your rating
+                      if (state.isInHistory && state.historyRating != null)
+                        UserRatingStars(rating: state.historyRating!),
+                      
+
+                      const SizedBox(height: 8),
+
                       // Year, rating, language, and details
                       MovieMetadataRow(movie: movie),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
 
                       // Release status
                       MovieReleaseStatus(movie: movie),
@@ -172,11 +181,11 @@ class MovieDetailsPage extends StatelessWidget {
                         isHistoryLoading: state.isHistoryLoading,
                         releasedStatus: isReleased,
 
-                        // watchlist status
+                        // Watchlist status
                         isInWatchlist: state.isWatchlisted,
                         isWatchlistLoading: state.isWatchlistLoading,
 
-                        onMarkWatched: () {
+                        onMarkWatched: () async {
                           final cubit = context.read<MovieDetailsCubit>();
 
                           if (state.isInHistory) {
@@ -194,7 +203,34 @@ class MovieDetailsPage extends StatelessWidget {
                               },
                             );
                           } else {
-                            cubit.addMovieToHistory(movie.title);
+                            await cubit.addMovieToHistory(movie.title);
+
+                            if (!context.mounted) return;
+
+                            final updatedState = cubit.state;
+
+                            if (updatedState is MovieDetailsLoaded &&
+                                updatedState.isInHistory &&
+                                !updatedState.isHistoryLoading) {
+                              final selectedRating = await RatingSheet.show(
+                                context,
+                              );
+
+                              if (!context.mounted || selectedRating == null) {
+                                return;
+                              }
+
+                              final history = await cubit.checkHistoryStatus(
+                                movie.movieId,
+                              );
+
+                              if (history == null || !context.mounted) return;
+
+                              await cubit.updateMovieRating(
+                                history.id,
+                                selectedRating,
+                              );
+                            }
                           }
                         },
 

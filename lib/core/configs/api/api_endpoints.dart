@@ -15,6 +15,9 @@ class ApiEndpoints {
   static String getMovieById(String id) =>
       "$baseUrl/movies/$id"; // Get movie by id
 
+  static String updateMovieRating(String movieId) =>
+      "$baseUrl/history/movie/$movieId"; // Update movie rating
+
   // PROFILE
   // CURRENT USER
   static String userMeProfile = "$baseUrl/profile/me";
