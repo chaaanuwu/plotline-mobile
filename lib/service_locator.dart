@@ -38,11 +38,13 @@ import 'package:plotline_mobile/features/reviews/data/repository/review_reposito
 import 'package:plotline_mobile/features/reviews/data/sources/review_remote_data_source.dart';
 import 'package:plotline_mobile/features/reviews/domain/repository/review_repository.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/get_all_review_comments_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_my_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_user_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/toggle_review_like_usecase.dart';
+import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/search/presentation/cubit/search_cubit.dart';
 import 'package:plotline_mobile/features/watchlist/data/repository/watchlist_repository_impl.dart';
@@ -186,11 +188,16 @@ Future<void> initializeDependencies() async {
 
   sl.registerLazySingleton<ToggleReviewLikeUsecase>(
     () => ToggleReviewLikeUsecase(repository: sl<ReviewRepository>()),
-  );  // Toggle REVIEW LIKE
+  ); // Toggle REVIEW LIKE
 
   sl.registerLazySingleton<AddReviewUsecase>(
     () => AddReviewUsecase(repository: sl<ReviewRepository>()),
   ); // ADD REVIEW
+
+  // REVIEW COMMENTS
+  sl.registerLazySingleton<GetAllReviewCommentsUsecase>(
+    () => GetAllReviewCommentsUsecase(repository: sl<ReviewRepository>()),
+  ); // GET ALL REVIEW COMMENTS
 
   // REVIEW - PRESENTATION(WIDGET)
   sl.registerFactory<ReviewCubit>(
@@ -201,6 +208,13 @@ Future<void> initializeDependencies() async {
       getCommunityReviewsUsecase: sl<GetCommunityReviewsUsecase>(),
       addReviewUsecase: sl<AddReviewUsecase>(),
       toggleReviewLikeUsecase: sl<ToggleReviewLikeUsecase>(),
+    ),
+  );
+
+  // REVIEW COMMENTS - PRESENTATION
+  sl.registerFactory<ReviewCommentsCubit>(
+    () => ReviewCommentsCubit(
+      getAllReviewCommentsUsecase: sl<GetAllReviewCommentsUsecase>(),
     ),
   );
 
