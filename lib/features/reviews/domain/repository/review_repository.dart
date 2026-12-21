@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:plotline_mobile/features/reviews/domain/entity/review_comments_entity.dart';
 import 'package:plotline_mobile/features/reviews/domain/entity/review_entity.dart';
 
 abstract class ReviewRepository {
@@ -13,4 +14,8 @@ abstract class ReviewRepository {
   Future<Either<String, Unit>> toggleReviewLike(String reviewId);
 
   Future<Either<String, Unit>> addReview(String movieId, String reviewText);
+
+  Future<Either<String, List<ReviewCommentsEntity>>> getAllReviewComments(
+    String reviewId,
+  );
 }

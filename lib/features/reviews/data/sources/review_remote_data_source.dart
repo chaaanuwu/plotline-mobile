@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:plotline_mobile/core/configs/api/api_endpoints.dart';
 import 'package:plotline_mobile/core/network/api_client.dart';
+import 'package:plotline_mobile/features/reviews/data/models/review_comments_model.dart';
 import 'package:plotline_mobile/features/reviews/data/models/review_model.dart';
 
 abstract class ReviewRemoteDataSource {
@@ -17,6 +18,10 @@ abstract class ReviewRemoteDataSource {
   Future<Either<String, Unit>> toggleReviewLike(String reviewId);
 
   Future<Either<String, Unit>> addReview(String movieId, String reviewText);
+
+  Future<Either<String, List<ReviewCommentsModel>>> getAllReviewComments(
+    String reviewId,
+  );
 }
 
 class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
@@ -175,6 +180,35 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
       final errorMessage = e.response?.data?['error'] as String?;
 
       return Left(errorMessage ?? "Failed to add review");
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, List<ReviewCommentsModel>>> getAllReviewComments(
+    String reviewId,
+  ) async {
+    try {
+      final response = await apiClient.dio.get(
+        ApiEndpoints.getAllReviewComments(reviewId),
+      );
+
+      if (response.statusCode == 200) {
+        final comments = response.data['comments'] as List<dynamic>;
+
+        return Right(
+          comments
+              .map(
+                (comment) => ReviewCommentsModel.fromJson(
+                  Map<String, dynamic>.from(comment as Map),
+                ),
+              )
+              .toList(),
+        );
+      }
+
+      return Left("Failed to fetch comments");
     } catch (e) {
       return Left(e.toString());
     }

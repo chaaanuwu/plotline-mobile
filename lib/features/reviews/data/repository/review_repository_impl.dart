@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:plotline_mobile/features/reviews/data/sources/review_remote_data_source.dart';
+import 'package:plotline_mobile/features/reviews/domain/entity/review_comments_entity.dart';
 import 'package:plotline_mobile/features/reviews/domain/entity/review_entity.dart';
 import 'package:plotline_mobile/features/reviews/domain/repository/review_repository.dart';
 
@@ -72,6 +73,18 @@ class ReviewRepositoryImpl implements ReviewRepository {
     return result.fold(
       (error) async => Left<String, Unit>(error),
       (result) async => Right<String, Unit>(result),
+    );
+  }
+
+  @override
+  Future<Either<String, List<ReviewCommentsEntity>>> getAllReviewComments(
+    String reviewId,
+  ) async {
+    final result = await remoteDataSource.getAllReviewComments(reviewId);
+
+    return result.fold(
+      (error) async => Left<String, List<ReviewCommentsEntity>>(error),
+      (result) async => Right<String, List<ReviewCommentsEntity>>(result),
     );
   }
 }
