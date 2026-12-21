@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:plotline_mobile/common/helpers/auth_helper.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/common/widgets/movie_poster/poster_card.dart';
-import 'package:plotline_mobile/common/widgets/review_comment_sheet/review_comment_bottom_sheet.dart';
+import 'package:plotline_mobile/features/reviews/presentation/widgets/review_comment_bottom_sheet.dart';
 import 'package:plotline_mobile/core/configs/assets/app_images.dart';
 import 'package:plotline_mobile/core/configs/urls/image_config.dart';
 import 'package:plotline_mobile/features/profile/presentation/pages/profile_page.dart';
@@ -387,14 +387,18 @@ class ReviewItemState extends State<ReviewItem> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
+      useSafeArea: false,
       backgroundColor: Colors.transparent,
+      elevation: 0,
       enableDrag: false,
       builder: (_) {
         return BlocProvider(
           create: (_) =>
-              sl<ReviewCommentsCubit>()..getAllReviewComments(widget.reviewData.reviewId),
-          child: ReviewCommentsBottomSheet(reviewId: widget.reviewData.reviewId),
+              sl<ReviewCommentsCubit>()
+                ..getAllReviewComments(widget.reviewData.reviewId),
+          child: ReviewCommentsBottomSheet(
+            reviewId: widget.reviewData.reviewId,
+          ),
         );
       },
     );
