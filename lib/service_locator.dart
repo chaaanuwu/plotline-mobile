@@ -44,6 +44,7 @@ import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_my_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_user_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/toggle_review_like_usecase.dart';
+import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/search/presentation/cubit/search_cubit.dart';
 import 'package:plotline_mobile/features/watchlist/data/repository/watchlist_repository_impl.dart';
@@ -207,6 +208,13 @@ Future<void> initializeDependencies() async {
       getCommunityReviewsUsecase: sl<GetCommunityReviewsUsecase>(),
       addReviewUsecase: sl<AddReviewUsecase>(),
       toggleReviewLikeUsecase: sl<ToggleReviewLikeUsecase>(),
+    ),
+  );
+
+  // REVIEW COMMENTS - PRESENTATION
+  sl.registerFactory<ReviewCommentsCubit>(
+    () => ReviewCommentsCubit(
+      getAllReviewCommentsUsecase: sl<GetAllReviewCommentsUsecase>(),
     ),
   );
 
