@@ -253,6 +253,13 @@ class MovieDetailsPage extends StatelessWidget {
                             cubit.addMovieToWatchlist(movie.title);
                           }
                         },
+
+                        onWriteReview: (review) {
+                          context.read<ReviewCubit>().addReview(
+                            movie.movieId,
+                            review,
+                          );
+                        },
                       ),
 
                       const SizedBox(height: 32),
