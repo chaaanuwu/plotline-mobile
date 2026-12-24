@@ -6,6 +6,7 @@ import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comme
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_state.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/comment_options_bottom_sheet.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/review_comment_item.dart';
+import 'package:plotline_mobile/features/reviews/presentation/widgets/review_comment_item_skeleton.dart';
 
 class ReviewCommentsBottomSheet extends StatefulWidget {
   final String reviewId;
@@ -134,7 +135,9 @@ class _ReviewCommentsBottomSheetState extends State<ReviewCommentsBottomSheet> {
                         return ListView.separated(
                           controller: scrollController,
                           padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                          itemCount: comments.isNotEmpty
+                          itemCount: isLoading
+                              ? 4
+                              : comments.isNotEmpty
                               ? comments.length + 1
                               : 2,
                           separatorBuilder: (_, _) =>
@@ -161,13 +164,9 @@ class _ReviewCommentsBottomSheetState extends State<ReviewCommentsBottomSheet> {
                             }
 
                             if (isLoading) {
-                              return SizedBox(
-                                height: 250,
-                                child: Center(
-                                  child: CircularProgressIndicator(
-                                    color: primaryColor,
-                                  ),
-                                ),
+                              return ReviewCommentItemSkeleton(
+                                subtitleColor: subtitleColor,
+                                cardColor: cardColor,
                               );
                             }
 
