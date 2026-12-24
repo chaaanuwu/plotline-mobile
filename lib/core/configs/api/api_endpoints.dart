@@ -76,4 +76,7 @@ class ApiEndpoints {
   // REVIEW COMMENTS
   static String getAllReviewComments(String reviewId) =>
       "$baseUrl/$reviewId/comments"; // GET ALL REVIEW COMMENTS
+
+  static String addReviewComment(String reviewId) =>
+      "$baseUrl/$reviewId/comments"; // ADD REVIEW COMMENT
 }

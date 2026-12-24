@@ -175,6 +175,7 @@ class ReviewCommentsBottomSheet extends StatelessWidget {
                 ),
 
                 _CommentInput(
+                  reviewId: reviewId,
                   textColor: textColor,
                   subtitleColor: subtitleColor,
                   backgroundColor: backgroundColor,
@@ -190,6 +191,7 @@ class ReviewCommentsBottomSheet extends StatelessWidget {
 }
 
 class _CommentInput extends StatefulWidget {
+  final String reviewId;
   final Color textColor;
   final Color subtitleColor;
   final Color backgroundColor;
@@ -200,6 +202,7 @@ class _CommentInput extends StatefulWidget {
     required this.subtitleColor,
     required this.backgroundColor,
     required this.inputColor,
+    required this.reviewId,
   });
 
   @override
@@ -267,7 +270,17 @@ class _CommentInputState extends State<_CommentInput> {
             const SizedBox(width: 8),
             IconButton(
               onPressed: () {
-                // Connect add-comment functionality here.
+                final comment = _controller.text.trim();
+
+                if (comment.isEmpty) return;
+
+                context.read<ReviewCommentsCubit>().addReviewComment(
+                  widget.reviewId,
+                  comment,
+                );
+
+                _controller.clear();
+                _focusNode.unfocus();
               },
               icon: Icon(
                 Icons.send_rounded,

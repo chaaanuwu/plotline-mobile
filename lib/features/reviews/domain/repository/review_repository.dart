@@ -18,4 +18,9 @@ abstract class ReviewRepository {
   Future<Either<String, List<ReviewCommentsEntity>>> getAllReviewComments(
     String reviewId,
   );
+
+  Future<Either<String, Unit>> addReviewComment(
+    String reviewId,
+    String commentText,
+  );
 }

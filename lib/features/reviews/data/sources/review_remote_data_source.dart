@@ -22,6 +22,11 @@ abstract class ReviewRemoteDataSource {
   Future<Either<String, List<ReviewCommentsModel>>> getAllReviewComments(
     String reviewId,
   );
+
+  Future<Either<String, Unit>> addReviewComment(
+    String reviewId,
+    String commentText,
+  );
 }
 
 class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
@@ -209,6 +214,27 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
       }
 
       return Left("Failed to fetch comments");
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> addReviewComment(
+    String reviewId,
+    String commentText,
+  ) async {
+    try {
+      final response = await apiClient.dio.post(
+        ApiEndpoints.addReviewComment(reviewId),
+        data: {"comment": commentText},
+      );
+
+      if (response.statusCode == 201) {
+        return Right(unit);
+      }
+
+      return Left("Failed to add the comment.");
     } catch (e) {
       return Left(e.toString());
     }
