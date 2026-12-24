@@ -18,31 +18,23 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  int _currentIndex = 0;
-
-  late final ProfileCubit _profileCubit;
-
   @override
   void initState() {
     super.initState();
 
-    _profileCubit = sl<ProfileCubit>();
-    _profileCubit.loadProfile();
+    final profileCubit = context.read<ProfileCubit>();
+
+    if (profileCubit.state is ProfileInitial) {
+      profileCubit.loadProfile();
+    }
   }
 
-  @override
-  void dispose() {
-    _profileCubit.close();
-    super.dispose();
-  }
+  int _currentIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: _profileCubit),
-        BlocProvider(create: (context) => sl<MoviesCubit>()..getMovieCatalog()),
-      ],
+    return BlocProvider(
+      create: (context) => sl<MoviesCubit>()..getMovieCatalog(),
       child: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {
           final avatar = state is ProfileLoaded
