@@ -101,178 +101,190 @@ class _ReviewCommentsBottomSheetState extends State<ReviewCommentsBottomSheet> {
       maxChildSize: 1,
       expand: false,
       builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                Expanded(
-                  child: BlocBuilder<ReviewCommentsCubit, ReviewCommentsState>(
-                    builder: (context, state) {
-                      final comments = state is ReviewCommentsLoaded
-                          ? state.reviewComments
-                          : <ReviewCommentsEntity>[];
+          child: Container(
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(22),
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: BlocBuilder<ReviewCommentsCubit, ReviewCommentsState>(
+                      builder: (context, state) {
+                        final comments = state is ReviewCommentsLoaded
+                            ? state.reviewComments
+                            : <ReviewCommentsEntity>[];
 
-                      final isLoading =
-                          state is ReviewCommentsLoading ||
-                          state is ReviewCommentsInitial;
+                        final isLoading =
+                            state is ReviewCommentsLoading ||
+                            state is ReviewCommentsInitial;
 
-                      final isError = state is ReviewCommentsError;
+                        final isError = state is ReviewCommentsError;
 
-                      return ListView.separated(
-                        controller: scrollController,
-                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                        itemCount: comments.isNotEmpty
-                            ? comments.length + 1
-                            : 2,
-                        separatorBuilder: (_, _) => const SizedBox(height: 22),
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return Center(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                child: Container(
-                                  width: 38,
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: subtitleColor.withValues(alpha: 0.4),
-                                    borderRadius: BorderRadius.circular(10),
+                        return ListView.separated(
+                          controller: scrollController,
+                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                          itemCount: comments.isNotEmpty
+                              ? comments.length + 1
+                              : 2,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 22),
+                          itemBuilder: (context, index) {
+                            if (index == 0) {
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  child: Container(
+                                    width: 38,
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                      color: subtitleColor.withValues(
+                                        alpha: 0.4,
+                                      ),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          }
+                              );
+                            }
 
-                          if (isLoading) {
-                            return SizedBox(
-                              height: 250,
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: primaryColor,
+                            if (isLoading) {
+                              return SizedBox(
+                                height: 250,
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    color: primaryColor,
+                                  ),
                                 ),
-                              ),
-                            );
-                          }
+                              );
+                            }
 
-                          if (isError) {
-                            return SizedBox(
-                              height: 250,
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.error_outline_rounded,
-                                      color: subtitleColor,
-                                      size: 36,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      'Failed to load comments',
-                                      style: TextStyle(
-                                        color: textColor,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    TextButton(
-                                      onPressed: () {
-                                        context
-                                            .read<ReviewCommentsCubit>()
-                                            .getAllReviewComments(
-                                              widget.reviewId,
-                                            );
-                                      },
-                                      child: Text(
-                                        'Try again',
-                                        style: TextStyle(color: primaryColor),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-
-                          if (comments.isEmpty) {
-                            return SizedBox(
-                              height: 250,
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.mode_comment_outlined,
-                                      size: 38,
-                                      color: subtitleColor,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      'No comments yet',
-                                      style: TextStyle(
-                                        color: textColor,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      'Be the first to share your thoughts.',
-                                      style: TextStyle(
+                            if (isError) {
+                              return SizedBox(
+                                height: 250,
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.error_outline_rounded,
                                         color: subtitleColor,
-                                        fontSize: 12,
+                                        size: 36,
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'Failed to load comments',
+                                        style: TextStyle(
+                                          color: textColor,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextButton(
+                                        onPressed: () {
+                                          context
+                                              .read<ReviewCommentsCubit>()
+                                              .getAllReviewComments(
+                                                widget.reviewId,
+                                              );
+                                        },
+                                        child: Text(
+                                          'Try again',
+                                          style: TextStyle(color: primaryColor),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
+                              );
+                            }
+
+                            if (comments.isEmpty) {
+                              return SizedBox(
+                                height: 250,
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.mode_comment_outlined,
+                                        size: 38,
+                                        color: subtitleColor,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'No comments yet',
+                                        style: TextStyle(
+                                          color: textColor,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Text(
+                                        'Be the first to share your thoughts.',
+                                        style: TextStyle(
+                                          color: subtitleColor,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+
+                            final comment = comments[index - 1];
+
+                            return GestureDetector(
+                              onLongPress: () {
+                                _showCommentOptions(comment);
+                              },
+                              child: ReviewCommentItem(
+                                comment: comment,
+                                textColor: textColor,
+                                subtitleColor: subtitleColor,
+                                cardColor: cardColor,
                               ),
                             );
-                          }
-
-                          final comment = comments[index - 1];
-
-                          return GestureDetector(
-                            onLongPress: () {
-                              _showCommentOptions(comment);
-                            },
-                            child: ReviewCommentItem(
-                              comment: comment,
-                              textColor: textColor,
-                              subtitleColor: subtitleColor,
-                              cardColor: cardColor,
-                            ),
-                          );
-                        },
-                      );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  _CommentInput(
+                    key: const ValueKey('comment_input'),
+                    reviewId: widget.reviewId,
+                    comment: _editingComment,
+                    textColor: textColor,
+                    subtitleColor: subtitleColor,
+                    backgroundColor: backgroundColor,
+                    inputColor: inputColor,
+                    onCancelEdit: () {
+                      setState(() {
+                        _editingComment = null;
+                      });
+                    },
+                    onSuccess: () {
+                      setState(() {
+                        _editingComment = null;
+                      });
                     },
                   ),
-                ),
-                _CommentInput(
-                  key: const ValueKey('comment_input'),
-                  reviewId: widget.reviewId,
-                  comment: _editingComment,
-                  textColor: textColor,
-                  subtitleColor: subtitleColor,
-                  backgroundColor: backgroundColor,
-                  inputColor: inputColor,
-                  onCancelEdit: () {
-                    setState(() {
-                      _editingComment = null;
-                    });
-                  },
-                  onSuccess: () {
-                    setState(() {
-                      _editingComment = null;
-                    });
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
