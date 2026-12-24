@@ -32,8 +32,51 @@ class _ReviewCommentsBottomSheetState extends State<ReviewCommentsBottomSheet> {
               _editingComment = comment;
             });
           },
-          onDelete: () {
-            // TODO: Implement delete confirmation and deletion.
+          onDelete: () async {
+            final shouldDelete = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) {
+                return AlertDialog(
+                  backgroundColor: context.isDarkMode
+                      ? const Color(0xFF171717)
+                      : Colors.white,
+                  title: Text(
+                    "Delete comment?",
+                    style: TextStyle(
+                      color: context.isDarkMode ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  content: Text(
+                    "Are you sure you want to delete this comment? This action cannot be undone.",
+                    style: TextStyle(
+                      color: context.isDarkMode
+                          ? Colors.white70
+                          : Colors.black54,
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false),
+                      child: const Text("Cancel"),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, true),
+                      child: const Text(
+                        "Delete",
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+
+            if (shouldDelete == true && mounted) {
+              context.read<ReviewCommentsCubit>().deleteReviewComment(
+                comment.reviewId,
+                comment.commentId,
+              );
+            }
           },
         );
       },

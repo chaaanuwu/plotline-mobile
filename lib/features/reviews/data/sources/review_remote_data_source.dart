@@ -33,6 +33,11 @@ abstract class ReviewRemoteDataSource {
     String commentId,
     String commentText,
   );
+
+  Future<Either<String, Unit>> deleteReviewComment(
+    String reviewId,
+    String commentId,
+  );
 }
 
 class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
@@ -263,6 +268,26 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
       }
 
       return Left("Failed to update the comment.");
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> deleteReviewComment(
+    String reviewId,
+    String commentId,
+  ) async {
+    try {
+      final response = await apiClient.dio.delete(
+        ApiEndpoints.deleteReviewComment(reviewId, commentId),
+      );
+
+      if (response.statusCode == 200) {
+        return Right(unit);
+      }
+
+      return Left("Failed to delete comment.");
     } catch (e) {
       return Left(e.toString());
     }

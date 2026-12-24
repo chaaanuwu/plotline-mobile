@@ -29,4 +29,9 @@ abstract class ReviewRepository {
     String commentId,
     String commentText,
   );
+
+  Future<Either<String, Unit>> deleteReviewComment(
+    String reviewId,
+    String commentId,
+  );
 }

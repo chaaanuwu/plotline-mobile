@@ -82,4 +82,7 @@ class ApiEndpoints {
 
   static String editReviewComment(String reviewId, String commentId) =>
       "$baseUrl/$reviewId/comments/$commentId"; // EDIT REVIEW COMMENT
+
+  static String deleteReviewComment(String reviewId, String commentId) =>
+      "$baseUrl/$reviewId/comments/$commentId"; // DELETE REVIEW COMMENT
 }

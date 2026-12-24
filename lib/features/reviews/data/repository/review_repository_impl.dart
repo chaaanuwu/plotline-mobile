@@ -121,4 +121,20 @@ class ReviewRepositoryImpl implements ReviewRepository {
       (result) async => Right<String, Unit>(result),
     );
   }
+
+  @override
+  Future<Either<String, Unit>> deleteReviewComment(
+    String reviewId,
+    String commentId,
+  ) async {
+    final result = await remoteDataSource.deleteReviewComment(
+      reviewId,
+      commentId,
+    );
+
+    return result.fold(
+      (error) async => Left<String, Unit>(error),
+      (result) async => Right<String, Unit>(result),
+    );
+  }
 }
