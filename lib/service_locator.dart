@@ -37,7 +37,10 @@ import 'package:plotline_mobile/features/profile/presentation/cubit/user_profile
 import 'package:plotline_mobile/features/reviews/data/repository/review_repository_impl.dart';
 import 'package:plotline_mobile/features/reviews/data/sources/review_remote_data_source.dart';
 import 'package:plotline_mobile/features/reviews/domain/repository/review_repository.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_comment_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/delete_review_comment_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/edit_review_comment_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_all_review_comments_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
@@ -199,6 +202,18 @@ Future<void> initializeDependencies() async {
     () => GetAllReviewCommentsUsecase(repository: sl<ReviewRepository>()),
   ); // GET ALL REVIEW COMMENTS
 
+  sl.registerLazySingleton<AddReviewCommentUsecase>(
+    () => AddReviewCommentUsecase(repository: sl<ReviewRepository>()),
+  ); // ADD REVIEW COMMENT
+
+  sl.registerLazySingleton<EditReviewCommentUsecase>(
+    () => EditReviewCommentUsecase(repository: sl<ReviewRepository>()),
+  ); // EDIT REVIEW COMMENT
+
+  sl.registerLazySingleton<DeleteReviewCommentUsecase>(
+    () => DeleteReviewCommentUsecase(repository: sl<ReviewRepository>()),
+  ); // EDIT REVIEW COMMENT
+
   // REVIEW - PRESENTATION(WIDGET)
   sl.registerFactory<ReviewCubit>(
     () => ReviewCubit(
@@ -215,6 +230,9 @@ Future<void> initializeDependencies() async {
   sl.registerFactory<ReviewCommentsCubit>(
     () => ReviewCommentsCubit(
       getAllReviewCommentsUsecase: sl<GetAllReviewCommentsUsecase>(),
+      addReviewCommentUsecase: sl<AddReviewCommentUsecase>(),
+      editReviewCommentUsecase: sl<EditReviewCommentUsecase>(),
+      deleteReviewCommentUsecase: sl<DeleteReviewCommentUsecase>(),
     ),
   );
 
