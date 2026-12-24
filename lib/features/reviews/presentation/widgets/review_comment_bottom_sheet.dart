@@ -4,12 +4,41 @@ import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/features/reviews/domain/entity/review_comments_entity.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_state.dart';
+import 'package:plotline_mobile/features/reviews/presentation/widgets/comment_options_bottom_sheet.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/review_comment_item.dart';
 
-class ReviewCommentsBottomSheet extends StatelessWidget {
+class ReviewCommentsBottomSheet extends StatefulWidget {
   final String reviewId;
 
   const ReviewCommentsBottomSheet({super.key, required this.reviewId});
+
+  @override
+  State<ReviewCommentsBottomSheet> createState() =>
+      _ReviewCommentsBottomSheetState();
+}
+
+class _ReviewCommentsBottomSheetState extends State<ReviewCommentsBottomSheet> {
+  ReviewCommentsEntity? _editingComment;
+
+  void _showCommentOptions(ReviewCommentsEntity comment) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (bottomSheetContext) {
+        return CommentOptionsBottomSheet(
+          onEdit: () {
+            setState(() {
+              _editingComment = comment;
+            });
+          },
+          onDelete: () {
+            // TODO: Implement delete confirmation and deletion.
+          },
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +88,6 @@ class ReviewCommentsBottomSheet extends StatelessWidget {
                             : 2,
                         separatorBuilder: (_, _) => const SizedBox(height: 22),
                         itemBuilder: (context, index) {
-                          // Draggable handle - part of the scrollable content.
                           if (index == 0) {
                             return Center(
                               child: Padding(
@@ -114,7 +142,9 @@ class ReviewCommentsBottomSheet extends StatelessWidget {
                                       onPressed: () {
                                         context
                                             .read<ReviewCommentsCubit>()
-                                            .getAllReviewComments(reviewId);
+                                            .getAllReviewComments(
+                                              widget.reviewId,
+                                            );
                                       },
                                       child: Text(
                                         'Try again',
@@ -162,24 +192,42 @@ class ReviewCommentsBottomSheet extends StatelessWidget {
                             );
                           }
 
-                          return ReviewCommentItem(
-                            comment: comments[index - 1],
-                            textColor: textColor,
-                            subtitleColor: subtitleColor,
-                            cardColor: cardColor,
+                          final comment = comments[index - 1];
+
+                          return GestureDetector(
+                            onLongPress: () {
+                              _showCommentOptions(comment);
+                            },
+                            child: ReviewCommentItem(
+                              comment: comment,
+                              textColor: textColor,
+                              subtitleColor: subtitleColor,
+                              cardColor: cardColor,
+                            ),
                           );
                         },
                       );
                     },
                   ),
                 ),
-
                 _CommentInput(
-                  reviewId: reviewId,
+                  key: const ValueKey('comment_input'),
+                  reviewId: widget.reviewId,
+                  comment: _editingComment,
                   textColor: textColor,
                   subtitleColor: subtitleColor,
                   backgroundColor: backgroundColor,
                   inputColor: inputColor,
+                  onCancelEdit: () {
+                    setState(() {
+                      _editingComment = null;
+                    });
+                  },
+                  onSuccess: () {
+                    setState(() {
+                      _editingComment = null;
+                    });
+                  },
                 ),
               ],
             ),
@@ -192,17 +240,26 @@ class ReviewCommentsBottomSheet extends StatelessWidget {
 
 class _CommentInput extends StatefulWidget {
   final String reviewId;
+  final ReviewCommentsEntity? comment;
+
   final Color textColor;
   final Color subtitleColor;
   final Color backgroundColor;
   final Color inputColor;
 
+  final VoidCallback onCancelEdit;
+  final VoidCallback onSuccess;
+
   const _CommentInput({
+    super.key,
+    required this.reviewId,
+    required this.comment,
     required this.textColor,
     required this.subtitleColor,
     required this.backgroundColor,
     required this.inputColor,
-    required this.reviewId,
+    required this.onCancelEdit,
+    required this.onSuccess,
   });
 
   @override
@@ -213,6 +270,78 @@ class _CommentInputState extends State<_CommentInput> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
 
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _setCommentText();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CommentInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.comment?.commentId != widget.comment?.commentId) {
+      _setCommentText();
+
+      if (widget.comment != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _focusNode.requestFocus();
+          }
+        });
+      }
+    }
+  }
+
+  void _setCommentText() {
+    _controller.text = widget.comment?.comment ?? '';
+
+    _controller.selection = TextSelection.collapsed(
+      offset: _controller.text.length,
+    );
+  }
+
+  Future<void> _submitComment() async {
+    final commentText = _controller.text.trim();
+
+    if (commentText.isEmpty || _isSubmitting) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      final cubit = context.read<ReviewCommentsCubit>();
+
+      if (widget.comment != null) {
+        await cubit.editReviewComment(
+          widget.reviewId,
+          widget.comment!.commentId,
+          commentText,
+        );
+      } else {
+        await cubit.addReviewComment(widget.reviewId, commentText);
+      }
+
+      if (!mounted) return;
+
+      _controller.clear();
+      _focusNode.unfocus();
+
+      widget.onSuccess();
+    } catch (error) {
+      debugPrint('Submit comment error: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -222,6 +351,8 @@ class _CommentInputState extends State<_CommentInput> {
 
   @override
   Widget build(BuildContext context) {
+    final isEditing = widget.comment != null;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
       decoration: BoxDecoration(
@@ -232,60 +363,76 @@ class _CommentInputState extends State<_CommentInput> {
       ),
       child: SafeArea(
         top: false,
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(
-              radius: 17,
-              backgroundColor: context.theme.colorScheme.secondary,
-              child: Icon(Icons.person_rounded, color: Colors.white, size: 19),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                focusNode: _focusNode,
-                minLines: 1,
-                maxLines: 4,
-                textCapitalization: TextCapitalization.sentences,
-                style: TextStyle(color: widget.textColor, fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: 'Write a comment...',
-                  hintStyle: TextStyle(
-                    color: widget.subtitleColor,
-                    fontSize: 13,
-                  ),
-                  filled: true,
-                  fillColor: widget.inputColor,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 11,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide.none,
-                  ),
+            if (isEditing)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: _isSubmitting ? null : widget.onCancelEdit,
+                  child: const Text('Cancel editing'),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              onPressed: () {
-                final comment = _controller.text.trim();
-
-                if (comment.isEmpty) return;
-
-                context.read<ReviewCommentsCubit>().addReviewComment(
-                  widget.reviewId,
-                  comment,
-                );
-
-                _controller.clear();
-                _focusNode.unfocus();
-              },
-              icon: Icon(
-                Icons.send_rounded,
-                color: context.theme.colorScheme.primary,
-              ),
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 17,
+                  backgroundColor: context.theme.colorScheme.secondary,
+                  child: const Icon(
+                    Icons.person_rounded,
+                    color: Colors.white,
+                    size: 19,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    minLines: 1,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: TextStyle(color: widget.textColor, fontSize: 13),
+                    decoration: InputDecoration(
+                      hintText: isEditing
+                          ? 'Edit your comment...'
+                          : 'Write a comment...',
+                      hintStyle: TextStyle(
+                        color: widget.subtitleColor,
+                        fontSize: 13,
+                      ),
+                      filled: true,
+                      fillColor: widget.inputColor,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 11,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  onPressed: _isSubmitting ? null : _submitComment,
+                  icon: _isSubmitting
+                      ? SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: context.theme.colorScheme.primary,
+                          ),
+                        )
+                      : Icon(
+                          isEditing ? Icons.check_rounded : Icons.send_rounded,
+                          color: context.theme.colorScheme.primary,
+                        ),
+                ),
+              ],
             ),
           ],
         ),

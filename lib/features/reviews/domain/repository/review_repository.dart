@@ -23,4 +23,10 @@ abstract class ReviewRepository {
     String reviewId,
     String commentText,
   );
+
+  Future<Either<String, Unit>> editReviewComment(
+    String reviewId,
+    String commentId,
+    String commentText,
+  );
 }

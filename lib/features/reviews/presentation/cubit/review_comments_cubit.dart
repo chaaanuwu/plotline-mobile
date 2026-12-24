@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_comment_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/edit_review_comment_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_all_review_comments_usecase.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_state.dart';
 
 class ReviewCommentsCubit extends Cubit<ReviewCommentsState> {
   final GetAllReviewCommentsUsecase getAllReviewCommentsUsecase;
   final AddReviewCommentUsecase addReviewCommentUsecase;
+  final EditReviewCommentUsecase editReviewCommentUsecase;
 
   ReviewCommentsCubit({
     required this.getAllReviewCommentsUsecase,
     required this.addReviewCommentUsecase,
+    required this.editReviewCommentUsecase,
   }) : super(ReviewCommentsInitial());
 
   Future<void> getAllReviewComments(String reviewId) async {
@@ -40,6 +43,29 @@ class ReviewCommentsCubit extends Cubit<ReviewCommentsState> {
       },
       (_) {
         debugPrint("Adding comment success");
+        getAllReviewComments(reviewId);
+      },
+    );
+  }
+
+  Future<void> editReviewComment(
+    String reviewId,
+    String commentId,
+    String commentText,
+  ) async {
+    final result = await editReviewCommentUsecase((
+      reviewId,
+      commentId,
+      commentText,
+    ));
+
+    result.fold(
+      (failure) {
+        debugPrint("Edit comment failure: $failure");
+        emit(ReviewCommentsError());
+      },
+      (_) {
+        debugPrint("Edit comment success");
         getAllReviewComments(reviewId);
       },
     );
