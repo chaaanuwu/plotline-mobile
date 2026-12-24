@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:plotline_mobile/core/configs/theme/app_theme.dart';
+import 'package:plotline_mobile/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:plotline_mobile/features/splash/presentation/pages/splash_page.dart';
 import 'package:plotline_mobile/service_locator.dart';
 
@@ -19,11 +21,14 @@ class Plotline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      debugShowCheckedModeBanner: false,
-      home: const SplashPage(),
+    return BlocProvider.value(
+      value: sl<ProfileCubit>(),
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        debugShowCheckedModeBanner: false,
+        home: const SplashPage(),
+      ),
     );
   }
 }

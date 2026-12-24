@@ -152,7 +152,7 @@ Future<void> initializeDependencies() async {
   // ProfileCubit manages the state of the profile screen
   // Factory is used because a new ProfileCubit should be created
   // whenever a new ProfileCubit provider is created.
-  sl.registerFactory<ProfileCubit>(
+  sl.registerLazySingleton<ProfileCubit>(
     () => ProfileCubit(getMeUseCase: sl<GetMeUseCase>()),
   );
 
