@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
+import 'package:plotline_mobile/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:plotline_mobile/features/profile/presentation/cubit/profile_state.dart';
 import 'package:plotline_mobile/features/reviews/domain/entity/review_comments_entity.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_state.dart';
@@ -430,14 +432,27 @@ class _CommentInputState extends State<_CommentInput> {
               ),
             Row(
               children: [
-                CircleAvatar(
-                  radius: 17,
-                  backgroundColor: context.theme.colorScheme.secondary,
-                  child: const Icon(
-                    Icons.person_rounded,
-                    color: Colors.white,
-                    size: 19,
-                  ),
+                BlocBuilder<ProfileCubit, ProfileState>(
+                  builder: (context, state) {
+                    final user = state is ProfileLoaded
+                        ? state.profile.user
+                        : null;
+
+                    return CircleAvatar(
+                      radius: 20,
+                      backgroundColor: context.theme.colorScheme.secondary,
+                      backgroundImage: user != null && user.avatarUrl.isNotEmpty
+                          ? NetworkImage(user.avatarUrl)
+                          : null,
+                      child: user == null || user.avatarUrl.isEmpty
+                          ? const Icon(
+                              Icons.person_rounded,
+                              color: Colors.white,
+                              size: 19,
+                            )
+                          : null,
+                    );
+                  },
                 ),
                 const SizedBox(width: 10),
                 Expanded(
