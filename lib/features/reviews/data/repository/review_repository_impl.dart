@@ -77,6 +77,19 @@ class ReviewRepositoryImpl implements ReviewRepository {
   }
 
   @override
+  Future<Either<String, Unit>> editReview(
+    String movieId,
+    String reviewText,
+  ) async {
+    final result = await remoteDataSource.editReview(movieId, reviewText);
+
+    return result.fold(
+      (error) async => Left<String, Unit>(error),
+      (result) async => Right<String, Unit>(result),
+    );
+  }
+
+  @override
   Future<Either<String, List<ReviewCommentsEntity>>> getAllReviewComments(
     String reviewId,
   ) async {

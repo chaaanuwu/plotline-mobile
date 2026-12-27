@@ -5,23 +5,20 @@ import 'package:plotline_mobile/common/widgets/button/basic_app_button.dart';
 class ReviewSheet extends StatefulWidget {
   final String movieTitle;
   final ValueChanged<String> onSubmit;
-  final ValueChanged<int>? onRatingChanged;
-  final bool showRating;
+  final String? initialReview;
 
   const ReviewSheet({
     super.key,
     required this.movieTitle,
     required this.onSubmit,
-    this.onRatingChanged,
-    this.showRating = true,
+    this.initialReview,
   });
 
   static Future<void> show({
     required BuildContext context,
     required String movieTitle,
     required ValueChanged<String> onSubmit,
-    ValueChanged<int>? onRatingChanged,
-    bool showRating = true,
+    String? initialReview,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -33,8 +30,7 @@ class ReviewSheet extends StatefulWidget {
       builder: (_) => ReviewSheet(
         movieTitle: movieTitle,
         onSubmit: onSubmit,
-        onRatingChanged: onRatingChanged,
-        showRating: showRating,
+        initialReview: initialReview,
       ),
     );
   }
@@ -44,8 +40,14 @@ class ReviewSheet extends StatefulWidget {
 }
 
 class _ReviewSheetState extends State<ReviewSheet> {
-  final _controller = TextEditingController();
-  int _rating = 0;
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = TextEditingController(text: widget.initialReview ?? '');
+  }
 
   @override
   void dispose() {
@@ -54,20 +56,15 @@ class _ReviewSheetState extends State<ReviewSheet> {
   }
 
   bool get _canSubmit {
-    final hasReview = _controller.text.trim().isNotEmpty;
-    final hasRating = !widget.showRating || _rating > 0;
-
-    return hasReview && hasRating;
+    return _controller.text.trim().isNotEmpty;
   }
+
+  bool get _isEditing => widget.initialReview != null;
 
   void _submit() {
     final review = _controller.text.trim();
 
     if (!_canSubmit) return;
-
-    if (widget.showRating) {
-      widget.onRatingChanged?.call(_rating);
-    }
 
     widget.onSubmit(review);
     Navigator.of(context).pop();
@@ -79,6 +76,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
 
     final textColor = isDark ? Colors.white : Colors.black87;
     final mutedColor = isDark ? Colors.white60 : Colors.black54;
+
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : Colors.black.withValues(alpha: 0.08);
@@ -98,7 +96,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Write a review',
+              _isEditing ? 'Edit your review' : 'Write a review',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -115,59 +113,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
               style: TextStyle(fontSize: 13, color: mutedColor),
             ),
 
-            if (widget.showRating) ...[
-              const SizedBox(height: 24),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Your rating',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
-                    ),
-                  ),
-                  Text(
-                    _rating == 0 ? 'Not rated' : '$_rating / 10',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: accentColor,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(10, (index) {
-                  final star = index + 1;
-                  final isSelected = star <= _rating;
-
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() => _rating = star);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Icon(
-                        isSelected
-                            ? Icons.star_rounded
-                            : Icons.star_outline_rounded,
-                        size: 27,
-                        color: isSelected ? accentColor : mutedColor,
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ],
-
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
 
             Text(
               'Your thoughts',
@@ -209,7 +155,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
             const SizedBox(height: 12),
 
             BasicAppButton(
-              title: const Text('Post Review'),
+              title: Text(_isEditing ? 'Update Review' : 'Post Review'),
               height: 64,
               backgroundColor: accentColor,
               onPressed: _canSubmit ? _submit : null,

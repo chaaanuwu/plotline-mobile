@@ -15,6 +15,8 @@ abstract class ReviewRepository {
 
   Future<Either<String, Unit>> addReview(String movieId, String reviewText);
 
+  Future<Either<String, Unit>> editReview(String movieId, String reviewText);
+
   Future<Either<String, List<ReviewCommentsEntity>>> getAllReviewComments(
     String reviewId,
   );
