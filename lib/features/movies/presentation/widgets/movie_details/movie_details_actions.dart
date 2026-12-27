@@ -154,10 +154,6 @@ class MovieDetailsActions extends StatelessWidget {
                 ReviewSheet.show(
                   context: context,
                   movieTitle: movieTitle,
-                  showRating: false,
-                  onRatingChanged: (rating) {
-                    // Handle rating
-                  },
                   onSubmit: (review) {
                     onWriteReview?.call(review);
                   },

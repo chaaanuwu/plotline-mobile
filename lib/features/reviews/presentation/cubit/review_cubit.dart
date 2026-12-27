@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:plotline_mobile/core/usecase/usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/delete_review_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/edit_review_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_my_reviews_usecase.dart';
@@ -16,6 +18,8 @@ class ReviewCubit extends Cubit<ReviewState> {
   final GetCommunityReviewsUsecase getCommunityReviewsUsecase;
   final ToggleReviewLikeUsecase toggleReviewLikeUsecase;
   final AddReviewUsecase addReviewUsecase;
+  final EditReviewUsecase editReviewUsecase;
+  final DeleteReviewUsecase deleteReviewUsecase;
 
   ReviewCubit({
     required this.getMyReviewsUsecase,
@@ -24,6 +28,8 @@ class ReviewCubit extends Cubit<ReviewState> {
     required this.getCommunityReviewsUsecase,
     required this.addReviewUsecase,
     required this.toggleReviewLikeUsecase,
+    required this.editReviewUsecase,
+    required this.deleteReviewUsecase,
   }) : super(ReviewInitial());
 
   Future<void> getMyReviews() async {
@@ -138,6 +144,40 @@ class ReviewCubit extends Cubit<ReviewState> {
       (_) {
         debugPrint('Review added successfully');
         emit(ReviewAdded());
+      },
+    );
+  }
+
+  Future<void> editReview(String movieId, String reviewText) async {
+    debugPrint('Editing review for movie: $movieId');
+
+    final result = await editReviewUsecase((movieId, reviewText));
+
+    result.fold(
+      (failure) {
+        debugPrint('Edit Review API failed: $failure');
+        emit(ReviewError(failure));
+      },
+      (_) {
+        debugPrint('Review Edit successful');
+        getMyReviews();
+      },
+    );
+  }
+
+  Future<void> deleteReview(String movieId) async {
+    debugPrint('Deleting review for movie: $movieId');
+
+    final result = await deleteReviewUsecase(movieId);
+
+    result.fold(
+      (failure) {
+        debugPrint('Delete Review API failed: $failure');
+        emit(ReviewError(failure));
+      },
+      (_) {
+        debugPrint('Review deletion successful');
+        getMyReviews();
       },
     );
   }

@@ -1,28 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 
 class ReviewOptionsSheet extends StatelessWidget {
-  final VoidCallback onShare;
-  final VoidCallback onReport;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   const ReviewOptionsSheet({
     super.key,
-    required this.onShare,
-    required this.onReport,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   static Future<void> show({
     required BuildContext context,
-    required VoidCallback onShare,
-    required VoidCallback onReport,
+    required VoidCallback onEdit,
+    required VoidCallback onDelete,
   }) {
+    final isDark = context.isDarkMode;
+
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: context.isDarkMode
-          ? const Color(0xFF181818)
-          : Colors.white,
-      builder: (_) => ReviewOptionsSheet(onShare: onShare, onReport: onReport),
+      backgroundColor: isDark ? const Color(0xFF181818) : Colors.white,
+      useSafeArea: false,
+      builder: (_) => ReviewOptionsSheet(onEdit: onEdit, onDelete: onDelete),
     );
   }
 
@@ -33,28 +35,38 @@ class ReviewOptionsSheet extends StatelessWidget {
     final iconColor = isDark ? Colors.white70 : Colors.black54;
     final textColor = isDark ? Colors.white : Colors.black87;
 
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: Icon(Icons.share_outlined, color: iconColor),
-            title: Text('Share review', style: TextStyle(color: textColor)),
-            onTap: () {
-              Navigator.pop(context);
-              onShare();
-            },
-          ),
-          ListTile(
-            leading: Icon(Icons.flag_outlined, color: iconColor),
-            title: Text('Report review', style: TextStyle(color: textColor)),
-            onTap: () {
-              Navigator.pop(context);
-              onReport();
-            },
-          ),
-          const SizedBox(height: 8),
-        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        systemNavigationBarColor: isDark
+            ? const Color(0xFF181818)
+            : Colors.white,
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
+      ),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.edit, color: iconColor),
+              title: Text('Edit review', style: TextStyle(color: textColor)),
+              onTap: () {
+                Navigator.pop(context);
+                onEdit();
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.delete, color: Colors.red),
+              title: Text('Delete review', style: TextStyle(color: Colors.red)),
+              onTap: () {
+                Navigator.pop(context);
+                onDelete();
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }

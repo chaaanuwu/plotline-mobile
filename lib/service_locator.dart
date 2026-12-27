@@ -40,7 +40,9 @@ import 'package:plotline_mobile/features/reviews/domain/repository/review_reposi
 import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_comment_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/add_review_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/delete_review_comment_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/delete_review_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/edit_review_comment_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/edit_review_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_all_review_comments_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
@@ -197,6 +199,14 @@ Future<void> initializeDependencies() async {
     () => AddReviewUsecase(repository: sl<ReviewRepository>()),
   ); // ADD REVIEW
 
+  sl.registerLazySingleton<EditReviewUsecase>(
+    () => EditReviewUsecase(repository: sl<ReviewRepository>()),
+  ); // EDIT REVIEW
+
+  sl.registerLazySingleton<DeleteReviewUsecase>(
+    () => DeleteReviewUsecase(repository: sl<ReviewRepository>()),
+  ); // DELETE REVIEW
+
   // REVIEW COMMENTS
   sl.registerLazySingleton<GetAllReviewCommentsUsecase>(
     () => GetAllReviewCommentsUsecase(repository: sl<ReviewRepository>()),
@@ -222,6 +232,8 @@ Future<void> initializeDependencies() async {
       getFeedReviewsUsecase: sl<GetFeedReviewsUsecase>(),
       getCommunityReviewsUsecase: sl<GetCommunityReviewsUsecase>(),
       addReviewUsecase: sl<AddReviewUsecase>(),
+      editReviewUsecase: sl<EditReviewUsecase>(),
+      deleteReviewUsecase: sl<DeleteReviewUsecase>(),
       toggleReviewLikeUsecase: sl<ToggleReviewLikeUsecase>(),
     ),
   );

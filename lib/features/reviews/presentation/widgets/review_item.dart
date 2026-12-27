@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:plotline_mobile/common/helpers/auth_helper.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/common/widgets/movie_poster/poster_card.dart';
+import 'package:plotline_mobile/common/widgets/review_sheet/review_sheet.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/review_comment_bottom_sheet.dart';
 import 'package:plotline_mobile/core/configs/assets/app_images.dart';
 import 'package:plotline_mobile/core/configs/urls/image_config.dart';
@@ -25,6 +26,7 @@ class ReviewItem extends StatefulWidget {
 }
 
 class ReviewItemState extends State<ReviewItem> {
+  String? currentUserId;
   bool _isLiked = false;
   bool _isSaved = false;
   int _likeCount = 0;
@@ -38,6 +40,8 @@ class ReviewItemState extends State<ReviewItem> {
 
   Future<void> _initializeReview() async {
     final userId = await AuthHelper.getUserId();
+
+    currentUserId = userId;
 
     if (!mounted) return;
 
@@ -135,15 +139,16 @@ class ReviewItemState extends State<ReviewItem> {
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () => _showOptions(context),
-                  icon: Icon(
-                    Icons.more_horiz_rounded,
-                    color: secondaryTextColor,
+                if (currentUserId == user.userId)
+                  IconButton(
+                    onPressed: () => _showOptions(context),
+                    icon: Icon(
+                      Icons.more_horiz_rounded,
+                      color: secondaryTextColor,
+                    ),
+                    tooltip: 'More options',
+                    visualDensity: VisualDensity.compact,
                   ),
-                  tooltip: 'More options',
-                  visualDensity: VisualDensity.compact,
-                ),
               ],
             ),
           ),
@@ -370,14 +375,26 @@ class ReviewItemState extends State<ReviewItem> {
   void _showOptions(BuildContext context) {
     ReviewOptionsSheet.show(
       context: context,
-      onShare: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Review sharing will be added soon.')),
+      onEdit: () {
+        ReviewSheet.show(
+          context: context,
+          movieTitle: widget.reviewData.movie.title,
+          initialReview: widget.reviewData.reviewDescription,
+          onSubmit: (updatedReview) {
+            context.read<ReviewCubit>().editReview(
+              widget.reviewData.movie.movieId,
+              updatedReview,
+            );
+          },
         );
       },
-      onReport: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Review reporting will be added soon.')),
+      onDelete: () async {
+        final confirmed = await _showDeleteConfirmation(context);
+
+        if (!confirmed || !context.mounted) return;
+
+        context.read<ReviewCubit>().deleteReview(
+          widget.reviewData.movie.movieId,
         );
       },
     );
@@ -402,5 +419,93 @@ class ReviewItemState extends State<ReviewItem> {
         );
       },
     );
+  }
+
+  Future<bool> _showDeleteConfirmation(BuildContext context) async {
+    final isDark = context.isDarkMode;
+
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: isDark ? const Color(0xFF181818) : Colors.white,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 42,
+                  color: Colors.redAccent,
+                ),
+
+                const SizedBox(height: 16),
+
+                Text(
+                  'Delete review?',
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                Text(
+                  'Are you sure you want to delete this review? '
+                  'This action cannot be undone.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.5,
+                    color: isDark ? Colors.white60 : Colors.black54,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.pop(sheetContext, false);
+                        },
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.redAccent,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () {
+                          Navigator.pop(sheetContext, true);
+                        },
+                        child: const Text('Delete'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    return result ?? false;
   }
 }
