@@ -388,9 +388,13 @@ class ReviewItemState extends State<ReviewItem> {
           },
         );
       },
-      onDelete: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Review deletion will be added soon.')),
+      onDelete: () async {
+        final confirmed = await _showDeleteConfirmation(context);
+
+        if (!confirmed || !context.mounted) return;
+
+        context.read<ReviewCubit>().deleteReview(
+          widget.reviewData.movie.movieId,
         );
       },
     );
@@ -415,5 +419,93 @@ class ReviewItemState extends State<ReviewItem> {
         );
       },
     );
+  }
+
+  Future<bool> _showDeleteConfirmation(BuildContext context) async {
+    final isDark = context.isDarkMode;
+
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: isDark ? const Color(0xFF181818) : Colors.white,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 42,
+                  color: Colors.redAccent,
+                ),
+
+                const SizedBox(height: 16),
+
+                Text(
+                  'Delete review?',
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                Text(
+                  'Are you sure you want to delete this review? '
+                  'This action cannot be undone.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.5,
+                    color: isDark ? Colors.white60 : Colors.black54,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.pop(sheetContext, false);
+                        },
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.redAccent,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () {
+                          Navigator.pop(sheetContext, true);
+                        },
+                        child: const Text('Delete'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    return result ?? false;
   }
 }

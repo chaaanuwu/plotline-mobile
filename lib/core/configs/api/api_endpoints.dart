@@ -76,6 +76,9 @@ class ApiEndpoints {
   static String editReview(String movieId) =>
       "$baseUrl/$movieId/review"; // EDIT REVIEW
 
+  static String deleteReview(String movieId) =>
+      "$baseUrl/$movieId/review"; // DELETE REVIEW
+
   // REVIEW COMMENTS
   static String getAllReviewComments(String reviewId) =>
       "$baseUrl/$reviewId/comments"; // GET ALL REVIEW COMMENTS

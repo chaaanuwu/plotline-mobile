@@ -21,6 +21,8 @@ abstract class ReviewRemoteDataSource {
 
   Future<Either<String, Unit>> editReview(String movieId, String reviewText);
 
+  Future<Either<String, Unit>> deleteReview(String movieId);
+
   Future<Either<String, List<ReviewCommentsModel>>> getAllReviewComments(
     String reviewId,
   );
@@ -219,6 +221,23 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
       }
 
       return Left("Failed to update review");
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> deleteReview(String movieId) async {
+    try {
+      final response = await apiClient.dio.delete(
+        ApiEndpoints.deleteReview(movieId),
+      );
+
+      if (response.statusCode == 200) {
+        return Right(unit);
+      }
+
+      return Left("Failed to delete review");
     } catch (e) {
       return Left(e.toString());
     }
