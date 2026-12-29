@@ -48,6 +48,7 @@ import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_re
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_my_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_user_reviews_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/share_review_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/toggle_review_like_usecase.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
@@ -207,6 +208,10 @@ Future<void> initializeDependencies() async {
     () => DeleteReviewUsecase(repository: sl<ReviewRepository>()),
   ); // DELETE REVIEW
 
+  sl.registerLazySingleton<ShareReviewUsecase>(
+    () => ShareReviewUsecase(repository: sl<ReviewRepository>()),
+  ); // DELETE REVIEW
+
   // REVIEW COMMENTS
   sl.registerLazySingleton<GetAllReviewCommentsUsecase>(
     () => GetAllReviewCommentsUsecase(repository: sl<ReviewRepository>()),
@@ -234,6 +239,7 @@ Future<void> initializeDependencies() async {
       addReviewUsecase: sl<AddReviewUsecase>(),
       editReviewUsecase: sl<EditReviewUsecase>(),
       deleteReviewUsecase: sl<DeleteReviewUsecase>(),
+      shareReviewUsecase: sl<ShareReviewUsecase>(),
       toggleReviewLikeUsecase: sl<ToggleReviewLikeUsecase>(),
     ),
   );
