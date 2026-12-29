@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:cross_file/cross_file.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:plotline_mobile/features/reviews/presentation/cubit/review_state.dart';
 import 'package:plotline_mobile/common/helpers/auth_helper.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/common/widgets/movie_poster/poster_card.dart';
@@ -9,6 +13,7 @@ import 'package:plotline_mobile/features/reviews/presentation/widgets/review_com
 import 'package:plotline_mobile/core/configs/assets/app_images.dart';
 import 'package:plotline_mobile/core/configs/urls/image_config.dart';
 import 'package:plotline_mobile/features/profile/presentation/pages/profile_page.dart';
+import 'package:plotline_mobile/features/reviews/domain/entity/share_review_entity.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_comments_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/genre_chip.dart';
@@ -28,7 +33,6 @@ class ReviewItem extends StatefulWidget {
 class ReviewItemState extends State<ReviewItem> {
   String? currentUserId;
   bool _isLiked = false;
-  bool _isSaved = false;
   int _likeCount = 0;
   final int _commentCount = 0;
 
@@ -80,258 +84,275 @@ class ReviewItemState extends State<ReviewItem> {
         .where((name) => name != null && name.toString().trim().isNotEmpty)
         .join(' ');
 
-    return Container(
-      decoration: BoxDecoration(
-        color: backgroundColor.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Reviewer header
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 8, 14),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ProfilePage(userId: user.userId),
-                      ),
-                    );
-                  },
-                  child: CircleAvatar(
-                    radius: 22,
-                    backgroundImage:
-                        user.avatar != null &&
-                            user.avatar!.toString().isNotEmpty
-                        ? NetworkImage(user.avatar!)
-                        : const AssetImage(AppImages.defaultpfp)
-                              as ImageProvider,
+    return BlocListener<ReviewCubit, ReviewState>(
+      listenWhen: (previous, current) {
+        if (current is ReviewShareSuccess) {
+          return current.reviewId == widget.reviewData.reviewId;
+        }
+
+        if (current is ReviewShareFailure) {
+          return current.reviewId == widget.reviewData.reviewId;
+        }
+
+        return false;
+      },
+      listener: (context, state) {
+        if (state is ReviewShareSuccess) {
+          _openShareSheet(state.shareReview);
+        } else if (state is ReviewShareFailure) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: backgroundColor.withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: borderColor),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Reviewer header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 8, 14),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              ProfilePage(userId: user.userId),
+                        ),
+                      );
+                    },
+                    child: CircleAvatar(
+                      radius: 22,
+                      backgroundImage:
+                          user.avatar != null &&
+                              user.avatar!.toString().isNotEmpty
+                          ? NetworkImage(user.avatar!)
+                          : const AssetImage(AppImages.defaultpfp)
+                                as ImageProvider,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          fullName.isNotEmpty ? fullName : 'Unknown user',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: textColor,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _formatDate(reviewData.createdAt),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: secondaryTextColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (currentUserId == user.userId)
+                    IconButton(
+                      onPressed: () => _showOptions(context),
+                      icon: Icon(
+                        Icons.more_horiz_rounded,
+                        color: secondaryTextColor,
+                      ),
+                      tooltip: 'More options',
+                      visualDensity: VisualDensity.compact,
+                    ),
+                ],
+              ),
+            ),
+
+            // Movie preview
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: SizedBox(
+                  height: 154,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(
-                        fullName.isNotEmpty ? fullName : 'Unknown user',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: textColor,
+                      if (movie.backdropPath != null &&
+                          movie.backdropPath.isNotEmpty)
+                        Image.network(
+                          '${ImageConfig.tmdbBackdropBaseUrl}${movie.backdropPath}',
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Image.asset(
+                            AppImages.plotlineCover,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      else
+                        Image.asset(AppImages.plotlineCover, fit: BoxFit.cover),
+
+                      // Overlay
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.25),
+                              backgroundColor.withValues(alpha: 0.78),
+                              backgroundColor.withValues(alpha: 0.97),
+                            ],
+                            stops: const [0.0, 0.55, 1.0],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _formatDate(reviewData.createdAt),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: secondaryTextColor,
+
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 88,
+                              height: 130,
+                              child: PosterCard(
+                                posterPath:
+                                    movie.posterPath == null ||
+                                        movie.posterPath.isEmpty
+                                    ? AppImages.popcornCup
+                                    : '${ImageConfig.tmdbPosterBaseUrl}${movie.posterPath}',
+                                height: 130,
+                                spacing: 0,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    movie.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.2,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  if (releaseYear.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      releaseYear,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.75,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  if (movie.genres.isNotEmpty) ...[
+                                    const SizedBox(height: 10),
+                                    Wrap(
+                                      spacing: 5,
+                                      runSpacing: 5,
+                                      children: movie.genres
+                                          .take(3)
+                                          .map<Widget>(
+                                            (genre) => GenreChip(label: genre),
+                                          )
+                                          .toList(),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                if (currentUserId == user.userId)
-                  IconButton(
-                    onPressed: () => _showOptions(context),
-                    icon: Icon(
-                      Icons.more_horiz_rounded,
-                      color: secondaryTextColor,
-                    ),
-                    tooltip: 'More options',
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
+              ),
             ),
-          ),
 
-          // Movie preview
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(15),
-              child: SizedBox(
-                height: 154,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (movie.backdropPath != null &&
-                        movie.backdropPath.isNotEmpty)
-                      Image.network(
-                        '${ImageConfig.tmdbBackdropBaseUrl}${movie.backdropPath}',
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Image.asset(
-                          AppImages.plotlineCover,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    else
-                      Image.asset(AppImages.plotlineCover, fit: BoxFit.cover),
-
-                    // Overlay
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.25),
-                            backgroundColor.withValues(alpha: 0.78),
-                            backgroundColor.withValues(alpha: 0.97),
-                          ],
-                          stops: const [0.0, 0.55, 1.0],
-                        ),
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 88,
-                            height: 130,
-                            child: PosterCard(
-                              posterPath:
-                                  movie.posterPath == null ||
-                                      movie.posterPath.isEmpty
-                                  ? AppImages.popcornCup
-                                  : '${ImageConfig.tmdbPosterBaseUrl}${movie.posterPath}',
-                              height: 130,
-                              spacing: 0,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  movie.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.2,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                if (releaseYear.isNotEmpty) ...[
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    releaseYear,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.75,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                                if (movie.genres.isNotEmpty) ...[
-                                  const SizedBox(height: 10),
-                                  Wrap(
-                                    spacing: 5,
-                                    runSpacing: 5,
-                                    children: movie.genres
-                                        .take(3)
-                                        .map<Widget>(
-                                          (genre) => GenreChip(label: genre),
-                                        )
-                                        .toList(),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+            // Review content
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+              child: Text(
+                reviewData.reviewDescription,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  height: 1.65,
+                  color: textColor.withValues(alpha: 0.87),
                 ),
               ),
             ),
-          ),
 
-          // Review content
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-            child: Text(
-              reviewData.reviewDescription,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                height: 1.65,
-                color: textColor.withValues(alpha: 0.87),
+            // Divider
+            Divider(height: 1, thickness: 1, color: borderColor),
+
+            // Social actions
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ReviewAction(
+                      icon: _isLiked
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      label: _likeCount == 0 ? 'Like' : '$_likeCount',
+                      isActive: _isLiked,
+                      activeColor: const Color(0xFFEF476F),
+                      onTap: () async {
+                        final wasLiked = _isLiked;
+
+                        setState(() {
+                          _isLiked = !wasLiked;
+                          _likeCount += wasLiked ? -1 : 1;
+                        });
+
+                        await context.read<ReviewCubit>().toggleReviewLike(
+                          widget.reviewData.reviewId,
+                        );
+                      },
+                    ),
+                  ),
+                  Expanded(
+                    child: ReviewAction(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      label: _commentCount == 0 ? 'Comment' : '$_commentCount',
+                      onTap: () => _showCommentSheet(context),
+                    ),
+                  ),
+                  Expanded(
+                    child: ReviewAction(
+                      icon: LucideIcons.share,
+                      label: 'Share',
+                      onTap: _shareReview,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-
-          // Divider
-          Divider(height: 1, thickness: 1, color: borderColor),
-
-          // Social actions
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ReviewAction(
-                    icon: _isLiked
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    label: _likeCount == 0 ? 'Like' : '$_likeCount',
-                    isActive: _isLiked,
-                    activeColor: const Color(0xFFEF476F),
-                    onTap: () async {
-                      final wasLiked = _isLiked;
-
-                      setState(() {
-                        _isLiked = !wasLiked;
-                        _likeCount += wasLiked ? -1 : 1;
-                      });
-
-                      await context.read<ReviewCubit>().toggleReviewLike(
-                        widget.reviewData.reviewId,
-                      );
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: ReviewAction(
-                    icon: Icons.chat_bubble_outline_rounded,
-                    label: _commentCount == 0 ? 'Comment' : '$_commentCount',
-                    onTap: () => _showCommentSheet(context),
-                  ),
-                ),
-                Expanded(
-                  child: ReviewAction(
-                    icon: _isSaved
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_border_rounded,
-                    label: _isSaved ? 'Saved' : 'Save',
-                    isActive: _isSaved,
-                    activeColor: const Color(0xFFF59E0B),
-                    onTap: () {
-                      setState(() => _isSaved = !_isSaved);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -419,6 +440,34 @@ class ReviewItemState extends State<ReviewItem> {
         );
       },
     );
+  }
+
+  Future<void> _shareReview() async {
+    try {
+      await context.read<ReviewCubit>().shareReview(widget.reviewData.reviewId);
+    } catch (error) {
+      debugPrint('Share review error: $error');
+    }
+  }
+
+  Future<void> _openShareSheet(ShareReviewEntity shareReview) async {
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              shareReview.image,
+              mimeType: 'image/png',
+              name: 'plotline-review.png',
+            ),
+          ],
+          fileNameOverrides: ['plotline-review.png'],
+          text: shareReview.reviewToLink,
+        ),
+      );
+    } catch (error) {
+      debugPrint('Opening share sheet failed: $error');
+    }
   }
 
   Future<bool> _showDeleteConfirmation(BuildContext context) async {

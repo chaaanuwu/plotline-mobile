@@ -8,6 +8,7 @@ import 'package:plotline_mobile/features/reviews/domain/usecase/get_community_re
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_feed_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_my_reviews_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/get_user_reviews_usecase.dart';
+import 'package:plotline_mobile/features/reviews/domain/usecase/share_review_usecase.dart';
 import 'package:plotline_mobile/features/reviews/domain/usecase/toggle_review_like_usecase.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_state.dart';
 
@@ -20,6 +21,7 @@ class ReviewCubit extends Cubit<ReviewState> {
   final AddReviewUsecase addReviewUsecase;
   final EditReviewUsecase editReviewUsecase;
   final DeleteReviewUsecase deleteReviewUsecase;
+  final ShareReviewUsecase shareReviewUsecase;
 
   ReviewCubit({
     required this.getMyReviewsUsecase,
@@ -30,6 +32,7 @@ class ReviewCubit extends Cubit<ReviewState> {
     required this.toggleReviewLikeUsecase,
     required this.editReviewUsecase,
     required this.deleteReviewUsecase,
+    required this.shareReviewUsecase,
   }) : super(ReviewInitial());
 
   Future<void> getMyReviews() async {
@@ -178,6 +181,31 @@ class ReviewCubit extends Cubit<ReviewState> {
       (_) {
         debugPrint('Review deletion successful');
         getMyReviews();
+      },
+    );
+  }
+
+  Future<void> shareReview(String reviewId) async {
+    debugPrint('Sharing review: $reviewId');
+
+    final currentState = state;
+
+    final result = await shareReviewUsecase(reviewId);
+
+    result.fold(
+      (failure) {
+        debugPrint('Share Review API failed: $failure');
+
+        if (currentState is ReviewLoaded) {
+          emit(ReviewShareFailure(currentState.reviews, reviewId, failure));
+        }
+      },
+      (shareReview) {
+        debugPrint('Review sharing successful');
+
+        if (currentState is ReviewLoaded) {
+          emit(ReviewShareSuccess(currentState.reviews, reviewId, shareReview));
+        }
       },
     );
   }

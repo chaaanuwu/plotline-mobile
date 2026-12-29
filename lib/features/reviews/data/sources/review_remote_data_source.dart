@@ -5,6 +5,8 @@ import 'package:plotline_mobile/core/configs/api/api_endpoints.dart';
 import 'package:plotline_mobile/core/network/api_client.dart';
 import 'package:plotline_mobile/features/reviews/data/models/review_comments_model.dart';
 import 'package:plotline_mobile/features/reviews/data/models/review_model.dart';
+import 'package:plotline_mobile/features/reviews/data/models/share_review_model.dart';
+import 'package:plotline_mobile/features/reviews/domain/entity/share_review_entity.dart';
 
 abstract class ReviewRemoteDataSource {
   Future<Either<String, List<ReviewModel>>> getMyReviews();
@@ -22,6 +24,8 @@ abstract class ReviewRemoteDataSource {
   Future<Either<String, Unit>> editReview(String movieId, String reviewText);
 
   Future<Either<String, Unit>> deleteReview(String movieId);
+
+  Future<Either<String, ShareReviewEntity>> shareReview(String reviewId);
 
   Future<Either<String, List<ReviewCommentsModel>>> getAllReviewComments(
     String reviewId,
@@ -238,6 +242,35 @@ class ReviewRemoteDataSourceImpl implements ReviewRemoteDataSource {
       }
 
       return Left("Failed to delete review");
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  @override
+  Future<Either<String, ShareReviewEntity>> shareReview(String reviewId) async {
+    try {
+      final response = await apiClient.dio.get(
+        ApiEndpoints.shareReview(reviewId),
+        options: Options(responseType: ResponseType.bytes),
+      );
+
+      if (response.statusCode == 200) {
+        final shareReview = ShareReviewModel.fromResponse(
+          image: Uint8List.fromList(response.data),
+          reviewToLink: response.headers.value('x-review-link') ?? '',
+        );
+
+        return Right(shareReview);
+      }
+
+      return Left("Error sharing the review");
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data is Map
+          ? e.response?.data['error'] as String?
+          : null;
+
+      return Left(errorMessage ?? "Failed to share review");
     } catch (e) {
       return Left(e.toString());
     }
