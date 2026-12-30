@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:plotline_mobile/common/widgets/appbar/app_bar.dart';
 import 'package:plotline_mobile/common/widgets/logo/plotline_logo.dart';
+import 'package:plotline_mobile/common/widgets/review/review_skeleton/review_list_skeleton.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_cubit.dart';
 import 'package:plotline_mobile/features/reviews/presentation/cubit/review_state.dart';
 import 'package:plotline_mobile/features/reviews/presentation/widgets/review_card.dart';
@@ -32,7 +33,7 @@ class _HomePageState extends State<HomePage> {
     return BlocBuilder<ReviewCubit, ReviewState>(
       builder: (context, state) {
         if (state is ReviewLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const ReviewListSkeleton(itemCount: 3);
         }
 
         if (state is ReviewLoaded) {

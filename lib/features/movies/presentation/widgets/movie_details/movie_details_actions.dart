@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:plotline_mobile/common/helpers/app_snackbar.dart';
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
 import 'package:plotline_mobile/common/widgets/button/basic_app_button.dart';
-import 'package:plotline_mobile/common/widgets/review_sheet/review_sheet.dart';
+import 'package:plotline_mobile/common/widgets/review/review_sheet/review_sheet.dart';
 import 'package:plotline_mobile/core/configs/theme/app_colors.dart';
 
 class MovieDetailsActions extends StatelessWidget {
