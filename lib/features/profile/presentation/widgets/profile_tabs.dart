@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:plotline_mobile/common/helpers/is_dark_mode.dart';
+import 'package:plotline_mobile/common/widgets/review/review_skeleton/review_list_skeleton.dart';
 import 'package:plotline_mobile/features/history/presentation/cubit/history_cubit.dart';
 import 'package:plotline_mobile/features/history/presentation/cubit/history_state.dart';
 import 'package:plotline_mobile/features/history/presentation/widgets/history_tab.dart';
@@ -198,7 +199,7 @@ class _ProfileTabsState extends State<ProfileTabs>
           if (state is ReviewLoading) {
             return const SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
+              child: ReviewListSkeleton(itemCount: 2),
             );
           }
 
